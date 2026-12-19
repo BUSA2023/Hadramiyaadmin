@@ -25,16 +25,16 @@
                             sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
                         },
                         colors: {
-                            ivory: 'var(--c-ivory)',
-                            parchment: 'var(--c-parchment)',
-                            borderline: 'var(--c-border)',
-                            deep: 'var(--c-deep)',
-                            'deep-soft': 'var(--c-deep-soft)',
-                            ink: 'var(--c-ink)',
-                            muted: 'var(--c-muted)',
-                            gold: 'var(--c-gold)',
-                            'gold-light': 'var(--c-gold-light)',
-                            'gold-dark': 'var(--c-gold-dark)',
+                            ivory: 'rgb(var(--c-ivory) / <alpha-value>)',
+                            parchment: 'rgb(var(--c-parchment) / <alpha-value>)',
+                            borderline: 'rgb(var(--c-border) / <alpha-value>)',
+                            deep: 'rgb(var(--c-deep) / <alpha-value>)',
+                            'deep-soft': 'rgb(var(--c-deep-soft) / <alpha-value>)',
+                            ink: 'rgb(var(--c-ink) / <alpha-value>)',
+                            muted: 'rgb(var(--c-muted) / <alpha-value>)',
+                            gold: 'rgb(var(--c-gold) / <alpha-value>)',
+                            'gold-light': 'rgb(var(--c-gold-light) / <alpha-value>)',
+                            'gold-dark': 'rgb(var(--c-gold-dark) / <alpha-value>)',
                         }
                     }
                 }
@@ -45,61 +45,79 @@
     <style>
         :root,
         [data-theme="sapphire-gold"] {
-            --c-ivory: #F9F7F3;
-            --c-parchment: #EFECE4;
-            --c-border: #DED8CA;
-            --c-deep: #10233B;
-            --c-deep-soft: #1B3556;
-            --c-ink: #16212E;
-            --c-muted: #546273;
-            --c-gold: #B88A44;
-            --c-gold-light: #DFBE7F;
-            --c-gold-dark: #8F6628;
-        }
-
-        [data-theme="burgundy-gold"] {
-            --c-ivory: #FAF7F5;
-            --c-parchment: #F2EBE6;
-            --c-border: #E2D5CC;
-            --c-deep: #3B121D;
-            --c-deep-soft: #541C2B;
-            --c-ink: #231418;
-            --c-muted: #69545A;
-            --c-gold: #B6883E;
-            --c-gold-light: #DDBB7E;
-            --c-gold-dark: #8A6223;
-        }
-
-        [data-theme="obsidian-bronze"] {
-            --c-ivory: #FAF8F5;
-            --c-parchment: #F1ECE4;
-            --c-border: #E4DDD3;
-            --c-deep: #151412;
-            --c-deep-soft: #24221E;
-            --c-ink: #151412;
-            --c-muted: #6B655D;
-            --c-gold: #946B43;
-            --c-gold-light: #C49F78;
-            --c-gold-dark: #72502E;
+            --c-ivory: 249 247 243;
+            --c-parchment: 239 235 226;
+            --c-border: 219 212 197;
+            --c-deep: 14 31 54;
+            --c-deep-soft: 24 49 82;
+            --c-ink: 20 31 46;
+            --c-muted: 82 97 115;
+            --c-gold: 184 138 62;
+            --c-gold-light: 230 198 135;
+            --c-gold-dark: 138 98 34;
         }
 
         [data-theme="emerald-gold"] {
-            --c-ivory: #FAF7F2;
-            --c-parchment: #F1ECE1;
-            --c-border: #E2D9C8;
-            --c-deep: #0E2922;
-            --c-deep-soft: #173D33;
-            --c-ink: #131E1A;
-            --c-muted: #56635E;
-            --c-gold: #B08338;
-            --c-gold-light: #D9B675;
-            --c-gold-dark: #886122;
+            --c-ivory: 249 247 242;
+            --c-parchment: 238 234 223;
+            --c-border: 217 210 193;
+            --c-deep: 12 43 35;
+            --c-deep-soft: 21 64 53;
+            --c-ink: 18 33 28;
+            --c-muted: 81 99 93;
+            --c-gold: 181 134 52;
+            --c-gold-light: 229 196 130;
+            --c-gold-dark: 135 96 29;
+        }
+
+        [data-theme="burgundy-gold"] {
+            --c-ivory: 251 247 245;
+            --c-parchment: 242 234 230;
+            --c-border: 224 210 203;
+            --c-deep: 58 18 29;
+            --c-deep-soft: 84 28 43;
+            --c-ink: 36 18 23;
+            --c-muted: 105 82 88;
+            --c-gold: 184 136 60;
+            --c-gold-light: 232 199 138;
+            --c-gold-dark: 138 97 32;
+        }
+
+        [data-theme="obsidian-bronze"] {
+            --c-ivory: 250 248 245;
+            --c-parchment: 240 235 227;
+            --c-border: 224 216 205;
+            --c-deep: 22 20 18;
+            --c-deep-soft: 39 36 32;
+            --c-ink: 22 20 18;
+            --c-muted: 105 98 90;
+            --c-gold: 158 113 68;
+            --c-gold-light: 212 175 135;
+            --c-gold-dark: 118 82 46;
+        }
+
+        [data-theme="teal-gold"] {
+            --c-ivory: 247 250 250;
+            --c-parchment: 234 241 241;
+            --c-border: 208 220 220;
+            --c-deep: 12 45 54;
+            --c-deep-soft: 21 67 79;
+            --c-ink: 18 36 41;
+            --c-muted: 78 102 108;
+            --c-gold: 186 138 62;
+            --c-gold-light: 232 198 136;
+            --c-gold-dark: 140 99 35;
         }
 
         .tab-btn.active {
-            background-color: var(--c-deep);
-            color: var(--c-ivory);
-            border-color: var(--c-deep);
+            background-color: rgb(var(--c-deep));
+            color: rgb(var(--c-ivory));
+            border-color: rgb(var(--c-deep));
+        }
+
+        .theme-swatch-card.active {
+            border-color: rgb(var(--c-gold));
+            box-shadow: 0 0 0 2px rgb(var(--c-gold) / 0.3);
         }
     </style>
 </head>
@@ -184,6 +202,10 @@
                     <span>9. Inquiries Inbox</span>
                     <span id="inquiries-count-badge" class="px-1.5 py-0.5 rounded bg-gold text-ivory text-[10px]">0</span>
                 </button>
+                <button type="button" data-tab="student" onclick="switchAdminTab('student')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline bg-ivory text-xs uppercase tracking-[0.14em] hover:border-gold transition-colors cursor-pointer flex items-center justify-between">
+                    <span>10. Student Portal</span>
+                    <span class="px-1.5 py-0.5 rounded bg-deep/10 text-deep text-[9px] uppercase tracking-wider">Sidebar</span>
+                </button>
                 <div class="pt-4 mt-4 border-t border-borderline space-y-2">
                     <button type="button" onclick="exportBackupJson()" class="w-full px-4 py-2.5 rounded-md border border-gold/50 bg-parchment/60 text-ink text-[11px] uppercase tracking-[0.14em] hover:bg-gold hover:text-ivory transition-colors cursor-pointer">
                         Download Backup (.json)
@@ -205,14 +227,67 @@
                 <div id="tab-general" class="admin-panel space-y-5">
                     <h3 class="font-serif text-2xl font-semibold text-deep border-b border-borderline pb-2">General Branding, Theme &amp; Home Hero</h3>
 
-                    <div class="p-4 rounded-lg border border-gold/35 bg-parchment/50 space-y-2">
-                        <label for="ed-theme" class="block text-[10px] uppercase tracking-[0.18em] text-gold-dark font-semibold">Website Color Theme</label>
-                        <select id="ed-theme" onchange="applyTheme(this.value)" class="w-full sm:w-96 px-3 py-2 rounded border border-borderline bg-ivory text-sm text-ink">
-                            <option value="sapphire-gold">Royal Midnight Sapphire, Warm Ivory &amp; Champagne Gold (Recommended)</option>
-                            <option value="burgundy-gold">Royal Burgundy, Soft Cream &amp; Gold</option>
-                            <option value="obsidian-bronze">Obsidian Ink, Alabaster &amp; Antique Bronze</option>
-                            <option value="emerald-gold">Classic Emerald, Ivory &amp; Burnished Gold</option>
-                        </select>
+                    <div class="p-4 sm:p-5 rounded-xl border border-gold/35 bg-parchment/50 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <label for="ed-theme" class="block text-[10px] uppercase tracking-[0.18em] text-gold-dark font-semibold">Website Color Theme</label>
+                                <p class="text-xs text-muted">Click any coordinated palette below to preview immediately, then click Save &amp; Publish.</p>
+                            </div>
+                            <select id="ed-theme" onchange="selectAdminTheme(this.value)" class="px-3 py-1.5 rounded border border-borderline bg-ivory text-xs text-ink">
+                                <option value="sapphire-gold">Midnight Sapphire &amp; Gold</option>
+                                <option value="emerald-gold">Royal Emerald &amp; Gold</option>
+                                <option value="burgundy-gold">Imperial Burgundy &amp; Gold</option>
+                                <option value="obsidian-bronze">Obsidian &amp; Warm Bronze</option>
+                                <option value="teal-gold">Deep Teal &amp; Sand Gold</option>
+                            </select>
+                        </div>
+                        <div id="theme-swatch-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                            <button type="button" data-theme-card="sapphire-gold" onclick="selectAdminTheme('sapphire-gold')" class="theme-swatch-card p-2.5 rounded-lg border border-borderline bg-ivory text-left transition-all cursor-pointer">
+                                <div class="flex items-center gap-1 mb-2">
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#0E1F36"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#B88A3E"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#F9F7F3"></span>
+                                </div>
+                                <span class="block text-[11px] font-semibold text-ink leading-tight">Sapphire Gold</span>
+                                <span class="block text-[9px] text-muted">Royal Navy</span>
+                            </button>
+                            <button type="button" data-theme-card="emerald-gold" onclick="selectAdminTheme('emerald-gold')" class="theme-swatch-card p-2.5 rounded-lg border border-borderline bg-ivory text-left transition-all cursor-pointer">
+                                <div class="flex items-center gap-1 mb-2">
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#0C2B23"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#B58634"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#F9F7F2"></span>
+                                </div>
+                                <span class="block text-[11px] font-semibold text-ink leading-tight">Emerald Gold</span>
+                                <span class="block text-[9px] text-muted">Scholarly Green</span>
+                            </button>
+                            <button type="button" data-theme-card="burgundy-gold" onclick="selectAdminTheme('burgundy-gold')" class="theme-swatch-card p-2.5 rounded-lg border border-borderline bg-ivory text-left transition-all cursor-pointer">
+                                <div class="flex items-center gap-1 mb-2">
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#3A121D"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#B8883C"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#FBF7F5"></span>
+                                </div>
+                                <span class="block text-[11px] font-semibold text-ink leading-tight">Burgundy Gold</span>
+                                <span class="block text-[9px] text-muted">Imperial Wine</span>
+                            </button>
+                            <button type="button" data-theme-card="obsidian-bronze" onclick="selectAdminTheme('obsidian-bronze')" class="theme-swatch-card p-2.5 rounded-lg border border-borderline bg-ivory text-left transition-all cursor-pointer">
+                                <div class="flex items-center gap-1 mb-2">
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#161412"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#9E7144"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#FAF8F5"></span>
+                                </div>
+                                <span class="block text-[11px] font-semibold text-ink leading-tight">Obsidian Bronze</span>
+                                <span class="block text-[9px] text-muted">Editorial Ink</span>
+                            </button>
+                            <button type="button" data-theme-card="teal-gold" onclick="selectAdminTheme('teal-gold')" class="theme-swatch-card p-2.5 rounded-lg border border-borderline bg-ivory text-left transition-all cursor-pointer">
+                                <div class="flex items-center gap-1 mb-2">
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#0C2D36"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#BA8A3E"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background:#F7FAFA"></span>
+                                </div>
+                                <span class="block text-[11px] font-semibold text-ink leading-tight">Deep Teal</span>
+                                <span class="block text-[9px] text-muted">Oceanic Gold</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -469,6 +544,56 @@
                     <div id="admin-inquiries-list" class="space-y-3"></div>
                 </div>
 
+                <!-- TAB 10: STUDENT PORTAL SIDEBAR CONTENT -->
+                <div id="tab-student" class="admin-panel hidden space-y-6">
+                    <div class="border-b border-borderline pb-2">
+                        <h3 class="font-serif text-2xl font-semibold text-deep">Student Portal (Sidebar on Official Site)</h3>
+                        <p class="text-xs text-muted">Update announcements, daily Dars class schedule, exam alerts, and study resources shown in the Student Portal sidebar.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Portal Title</label>
+                            <input id="ed-spTitle" type="text" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Academic Year / Term</label>
+                            <input id="ed-spTerm" type="text" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Welcome / Important Student Note</label>
+                            <textarea id="ed-spWelcome" rows="2" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Student Notices -->
+                    <div class="pt-4 border-t border-borderline space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs uppercase tracking-[0.16em] text-gold-dark font-semibold">Student Notices &amp; Exam Alerts</span>
+                            <button type="button" onclick="addStudentNotice()" class="px-3 py-1 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.14em] hover:bg-gold cursor-pointer">+ Add Notice</button>
+                        </div>
+                        <div id="admin-sp-notices-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- Daily Dars Timetable -->
+                    <div class="pt-4 border-t border-borderline space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs uppercase tracking-[0.16em] text-gold-dark font-semibold">Daily Dars Schedule</span>
+                            <button type="button" onclick="addStudentSchedule()" class="px-3 py-1 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.14em] hover:bg-gold cursor-pointer">+ Add Class</button>
+                        </div>
+                        <div id="admin-sp-schedule-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- Study Resources / Kitab Links -->
+                    <div class="pt-4 border-t border-borderline space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs uppercase tracking-[0.16em] text-gold-dark font-semibold">Study Resources &amp; Kitab Materials</span>
+                            <button type="button" onclick="addStudentResource()" class="px-3 py-1 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.14em] hover:bg-gold cursor-pointer">+ Add Resource</button>
+                        </div>
+                        <div id="admin-sp-resources-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
             </main>
         </div>
     </div>
@@ -564,6 +689,24 @@
                     igUrl: 'https://www.instagram.com/markazul_ulama_chelari?hvrq=dTFidThidzVpNXlz',
                     ytLabel: 'Markazul Ulama Dars',
                     ytUrl: 'https://youtube.com/@wadeenajathonline1433?si=OziiqWaENmsnG6fS'
+                },
+                studentPortal: {
+                    title: 'Student Portal',
+                    academicTerm: 'Academic Year 2026–2027 · 1448 AH',
+                    welcomeNote: 'Assalamu Alaikum! Check daily Dars schedules, examination updates, and study resources updated by the administration.',
+                    notices: [
+                        { tag: 'Important', date: 'Updated', text: 'Regular Dars sessions resume after Maghrib prayer in the main hall.' },
+                        { tag: 'Exam', date: 'Upcoming', text: 'Mid-term Kitab oral and written assessments schedule will be posted shortly.' }
+                    ],
+                    schedule: [
+                        { time: '06:30 AM', subject: 'Fathul Mueen & Fiqh Studies', detail: 'Morning Dars Session' },
+                        { time: '09:30 AM', subject: 'Tafsir & Hadith Sciences', detail: 'Classical Exegesis' },
+                        { time: '07:15 PM', subject: 'Arabic Grammar & Adab', detail: 'Evening Halqa & Revision' }
+                    ],
+                    resources: [
+                        { title: 'Classical Dars Syllabus Overview', category: 'Curriculum', url: '' },
+                        { title: 'Weekly Literary Forum Guidelines', category: 'Activities', url: '' }
+                    ]
                 }
             };
         }
@@ -573,6 +716,10 @@
             if (!raw || typeof raw !== 'object') return defaults;
             const merged = Object.assign({}, defaults, raw);
             merged.contact = Object.assign({}, defaults.contact, raw.contact || {});
+            merged.studentPortal = Object.assign({}, defaults.studentPortal, raw.studentPortal || {});
+            merged.studentPortal.notices = Array.isArray(merged.studentPortal.notices) ? merged.studentPortal.notices : defaults.studentPortal.notices;
+            merged.studentPortal.schedule = Array.isArray(merged.studentPortal.schedule) ? merged.studentPortal.schedule : defaults.studentPortal.schedule;
+            merged.studentPortal.resources = Array.isArray(merged.studentPortal.resources) ? merged.studentPortal.resources : defaults.studentPortal.resources;
 
             // Ensure all list collections are valid arrays
             merged.updates = Array.isArray(merged.updates) ? merged.updates : defaults.updates;
@@ -616,9 +763,19 @@
         } catch (e) { /* ignore */ }
 
         function applyTheme(themeKey) {
-            const valid = ['sapphire-gold', 'burgundy-gold', 'obsidian-bronze', 'emerald-gold'];
+            const valid = ['sapphire-gold', 'emerald-gold', 'burgundy-gold', 'obsidian-bronze', 'teal-gold'];
             const chosen = valid.includes(themeKey) ? themeKey : 'sapphire-gold';
             document.documentElement.setAttribute('data-theme', chosen);
+            document.querySelectorAll('[data-theme-card]').forEach(card => {
+                card.classList.toggle('active', card.dataset.themeCard === chosen);
+            });
+            const sel = document.getElementById('ed-theme');
+            if (sel && sel.value !== chosen) sel.value = chosen;
+        }
+
+        function selectAdminTheme(themeKey) {
+            adminDraft.theme = themeKey;
+            applyTheme(themeKey);
         }
         applyTheme(adminDraft.theme);
 
@@ -756,6 +913,11 @@
             document.getElementById('ed-ytLabel').value = (adminDraft.contact && adminDraft.contact.ytLabel) || '';
             document.getElementById('ed-ytUrl').value = (adminDraft.contact && adminDraft.contact.ytUrl) || '';
 
+            const sp = adminDraft.studentPortal || getDefaultSiteData().studentPortal;
+            document.getElementById('ed-spTitle').value = sp.title || 'Student Portal';
+            document.getElementById('ed-spTerm').value = sp.academicTerm || '';
+            document.getElementById('ed-spWelcome').value = sp.welcomeNote || '';
+
             renderSingleImagePreviews();
             renderAdminUpdatesList();
             renderAdminPillarsList();
@@ -764,6 +926,7 @@
             renderAdminEventsList();
             renderAdminGalleryList();
             renderAdminInquiriesList();
+            renderAdminStudentPortalLists();
         }
 
         function renderSingleImagePreviews() {
@@ -1040,6 +1203,75 @@
             showToast('Inquiry deleted.');
         }
 
+        // --- Student Portal Lists ---
+        function ensureStudentPortalObj() {
+            if (!adminDraft.studentPortal || typeof adminDraft.studentPortal !== 'object') {
+                adminDraft.studentPortal = getDefaultSiteData().studentPortal;
+            }
+            if (!Array.isArray(adminDraft.studentPortal.notices)) adminDraft.studentPortal.notices = [];
+            if (!Array.isArray(adminDraft.studentPortal.schedule)) adminDraft.studentPortal.schedule = [];
+            if (!Array.isArray(adminDraft.studentPortal.resources)) adminDraft.studentPortal.resources = [];
+            return adminDraft.studentPortal;
+        }
+
+        function renderAdminStudentPortalLists() {
+            const sp = ensureStudentPortalObj();
+
+            const noticesWrap = document.getElementById('admin-sp-notices-list');
+            if (noticesWrap) {
+                noticesWrap.innerHTML = sp.notices.length ? sp.notices.map((n, i) => `
+                    <div class="p-3.5 rounded-lg border border-borderline bg-parchment/30 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                        <input type="text" value="${escapeHtml(n.tag)}" oninput="adminDraft.studentPortal.notices[${i}].tag = this.value" placeholder="Tag (Exam / Notice)" class="sm:col-span-2 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
+                        <input type="text" value="${escapeHtml(n.date)}" oninput="adminDraft.studentPortal.notices[${i}].date = this.value" placeholder="Date" class="sm:col-span-2 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
+                        <input type="text" value="${escapeHtml(n.text)}" oninput="adminDraft.studentPortal.notices[${i}].text = this.value" placeholder="Announcement text" class="sm:col-span-7 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
+                        <button type="button" onclick="adminDraft.studentPortal.notices.splice(${i}, 1); renderAdminStudentPortalLists();" class="sm:col-span-1 text-red-700 text-sm cursor-pointer">&times;</button>
+                    </div>
+                `).join('') : `<p class="text-xs text-muted italic">No student notices yet.</p>`;
+            }
+
+            const schedWrap = document.getElementById('admin-sp-schedule-list');
+            if (schedWrap) {
+                schedWrap.innerHTML = sp.schedule.length ? sp.schedule.map((s, i) => `
+                    <div class="p-3.5 rounded-lg border border-borderline bg-parchment/30 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                        <input type="text" value="${escapeHtml(s.time)}" oninput="adminDraft.studentPortal.schedule[${i}].time = this.value" placeholder="Time (e.g. 06:30 AM)" class="sm:col-span-3 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
+                        <input type="text" value="${escapeHtml(s.subject)}" oninput="adminDraft.studentPortal.schedule[${i}].subject = this.value" placeholder="Subject / Kitab" class="sm:col-span-5 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
+                        <input type="text" value="${escapeHtml(s.detail)}" oninput="adminDraft.studentPortal.schedule[${i}].detail = this.value" placeholder="Session / Hall" class="sm:col-span-3 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
+                        <button type="button" onclick="adminDraft.studentPortal.schedule.splice(${i}, 1); renderAdminStudentPortalLists();" class="sm:col-span-1 text-red-700 text-sm cursor-pointer">&times;</button>
+                    </div>
+                `).join('') : `<p class="text-xs text-muted italic">No schedule items yet.</p>`;
+            }
+
+            const resWrap = document.getElementById('admin-sp-resources-list');
+            if (resWrap) {
+                resWrap.innerHTML = sp.resources.length ? sp.resources.map((r, i) => `
+                    <div class="p-3.5 rounded-lg border border-borderline bg-parchment/30 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                        <input type="text" value="${escapeHtml(r.category)}" oninput="adminDraft.studentPortal.resources[${i}].category = this.value" placeholder="Category" class="sm:col-span-3 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
+                        <input type="text" value="${escapeHtml(r.title)}" oninput="adminDraft.studentPortal.resources[${i}].title = this.value" placeholder="Resource Title" class="sm:col-span-4 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
+                        <input type="url" value="${escapeHtml(r.url)}" oninput="adminDraft.studentPortal.resources[${i}].url = this.value" placeholder="Link URL (optional)" class="sm:col-span-4 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
+                        <button type="button" onclick="adminDraft.studentPortal.resources.splice(${i}, 1); renderAdminStudentPortalLists();" class="sm:col-span-1 text-red-700 text-sm cursor-pointer">&times;</button>
+                    </div>
+                `).join('') : `<p class="text-xs text-muted italic">No study resources yet.</p>`;
+            }
+        }
+
+        function addStudentNotice() {
+            const sp = ensureStudentPortalObj();
+            sp.notices.push({ tag: 'Notice', date: 'New', text: 'New student announcement...' });
+            renderAdminStudentPortalLists();
+        }
+
+        function addStudentSchedule() {
+            const sp = ensureStudentPortalObj();
+            sp.schedule.push({ time: '08:00 AM', subject: 'Classical Kitab Study', detail: 'Main Hall' });
+            renderAdminStudentPortalLists();
+        }
+
+        function addStudentResource() {
+            const sp = ensureStudentPortalObj();
+            sp.resources.push({ category: 'Notes', title: 'New Study Material', url: '' });
+            renderAdminStudentPortalLists();
+        }
+
         // --- Backup, Restore & Reset ---
         function exportBackupJson() {
             try {
@@ -1157,6 +1389,11 @@
                     ytLabel: document.getElementById('ed-ytLabel').value.trim(),
                     ytUrl: document.getElementById('ed-ytUrl').value.trim()
                 };
+
+                const sp = ensureStudentPortalObj();
+                sp.title = document.getElementById('ed-spTitle').value.trim() || 'Student Portal';
+                sp.academicTerm = document.getElementById('ed-spTerm').value.trim();
+                sp.welcomeNote = document.getElementById('ed-spWelcome').value.trim();
 
                 document.getElementById('header-public-link').href = adminDraft.publicSiteUrl;
                 document.getElementById('login-public-link').href = adminDraft.publicSiteUrl;
