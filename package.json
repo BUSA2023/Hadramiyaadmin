@@ -1,0 +1,1 @@
+{"private":true,"type":"module","engines":{"node":"22.x"},"dependencies":{"jose":"6.3.1","sharp":"0.34.5"}}

@@ -134,11 +134,32 @@
             }
         }
     </style>
-</head>
+<style>
+.admin-panel{scroll-margin-top:140px}.portal{max-width:850px;margin:clamp(22px,5vw,60px) auto;padding:0 20px}
+.portal.narrow{max-width:590px}
+.pbox{padding:clamp(16px,3vw,32px);border:1px solid rgb(var(--c-border));background:rgb(var(--c-parchment)/.45);border-radius:18px;overflow-wrap:anywhere}
+.pbox h2,.pbox h3{font:600 2rem/1.12 "Cormorant Garamond",Georgia,serif;color:rgb(var(--c-deep));margin-bottom:14px}
+.pbox h3{font-size:1.45rem}.pbox p,.pbox small,.pbox output,.pmessage{display:block;font-size:13px;color:rgb(var(--c-muted));line-height:1.65;margin:10px 0}
+.pbox .eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgb(var(--c-gold-dark));font-weight:700}
+.pfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pbox label,.plabel{display:block;font-size:13px;font-weight:500;color:rgb(var(--c-deep));min-width:0}
+.pbox :is(input:not([type=checkbox]),select,textarea),.plabel input{display:block;width:100%;min-width:0;padding:11px 12px;border:1px solid rgb(var(--c-border));background:rgb(var(--c-ivory));border-radius:8px;margin:5px 0 10px;font:400 15px/1.4 system-ui;color:rgb(var(--c-ink))}
+.pbox :focus-visible{outline:2px solid rgb(var(--c-gold));outline-offset:2px}
+.paction,.pbox button{background:rgb(var(--c-deep));color:rgb(var(--c-ivory));padding:12px 18px;border-radius:8px;font-size:12px;font-weight:600;margin:10px 6px 0 0;transition:background .2s}
+.pbox button:hover,.paction:hover{background:rgb(var(--c-gold-dark))}
+.pbox button:disabled{opacity:.55}.pbox .secondary{background:transparent;color:rgb(var(--c-deep));border:1px solid rgb(var(--c-border))}
+.pbox article,.pbox details{padding:16px 0;border-top:1px solid rgb(var(--c-border));font-size:14px}
+.pbox summary{cursor:pointer;font-weight:600}.pbox table{width:100%;font-size:14px;text-align:left;table-layout:fixed}.pbox :is(th,td){padding:10px 4px;border-bottom:1px solid rgb(var(--c-border))}
+.pbox td:last-child,.pbox th:last-child{text-align:right}.pbox output{font-weight:600}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.admin-panel:not(.hidden),.pbox details[open] section,.pbox:not([hidden]){animation:panelIn .36s ease-out}
+@media(max-width:600px){.pfields{grid-template-columns:1fr;gap:4px}.pbox input{font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){.admin-panel,.page-view,.pbox,.pbox *{animation:none!important}}
+</style></head>
 <body class="bg-ivory text-ink font-sans antialiased min-h-screen flex flex-col">
 
     <!-- =========================================================
-         ADMIN LOGIN GATE (DEFAULT PASSCODE: 1433)
+         ADMIN LOGIN GATE
          ========================================================= -->
     <div id="admin-login-screen" class="flex-1 flex items-center justify-center p-5 bg-parchment/60">
         <div class="w-full max-w-md rounded-2xl border border-borderline bg-ivory p-8 shadow-xl space-y-6">
@@ -150,18 +171,12 @@
             </div>
 
             <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-                <div>
-                    <label for="admin-passcode-input" class="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5">Admin Passcode</label>
-                    <input type="password" id="admin-passcode-input" required placeholder="Enter passcode (default: 1433)" class="w-full px-4 py-3 rounded-md border border-borderline bg-parchment/40 text-sm text-ink focus:outline-none focus:border-gold tracking-widest" />
-                    <p id="login-error" class="hidden text-xs text-red-700 mt-1.5">Incorrect passcode. Please try again.</p>
-                </div>
-                <button type="submit" class="w-full py-3 rounded-md bg-deep text-ivory text-xs uppercase tracking-[0.2em] hover:bg-gold transition-colors cursor-pointer">
-                    Unlock Admin Portal
-                </button>
-            </form>
+<button id="googleLogin" type="submit" class="w-full py-3 rounded-md bg-deep text-ivory text-sm font-medium hover:bg-gold transition-colors cursor-pointer">Sign in with Google</button>
+<p class="text-xs text-muted text-center">Only approved Google accounts can open this portal.</p>
+<p id="login-error" role="alert" class="text-xs text-red-700"></p></form>
 
             <div class="pt-4 border-t border-borderline text-center">
-                <a id="login-public-link" href="index.html" class="text-[11px] uppercase tracking-[0.16em] text-muted hover:text-gold transition-colors">
+                <a id="login-public-link" href="https://hadraiya.vercel.app/" class="text-[11px] uppercase tracking-[0.16em] text-muted hover:text-gold transition-colors">
                     &larr; Open Public Website
                 </a>
             </div>
@@ -187,14 +202,14 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <a id="header-public-link" href="index.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-md border border-ivory/20 text-[11px] uppercase tracking-[0.14em] text-ivory/90 hover:border-gold-light hover:text-gold-light transition-colors">
+                    <a id="header-public-link" href="https://hadraiya.vercel.app/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-md border border-ivory/20 text-[11px] uppercase tracking-[0.14em] text-ivory/90 hover:border-gold-light hover:text-gold-light transition-colors">
                         View Public Site
                     </a>
                     <button type="button" onclick="saveAdminChanges()" class="px-4 py-2 rounded-md bg-gold text-ivory text-[11px] uppercase tracking-[0.16em] font-medium hover:bg-gold-dark transition-colors cursor-pointer">
                         Save &amp; Publish
                     </button>
                     <button type="button" onclick="logoutAdmin()" class="px-3 py-2 rounded-md border border-ivory/15 text-[11px] uppercase tracking-[0.14em] text-ivory/70 hover:text-ivory cursor-pointer">
-                        Lock
+                        Sign out
                     </button>
                 </div>
             </div>
@@ -218,9 +233,12 @@
                 </button>
                 <button type="button" data-tab="student" onclick="switchAdminTab('student')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline bg-ivory text-xs uppercase tracking-[0.14em] hover:border-gold transition-colors cursor-pointer flex items-center justify-between">
                     <span>10. Student Portal</span>
-                    <span class="px-1.5 py-0.5 rounded bg-deep/10 text-deep text-[9px] uppercase tracking-wider">Sidebar</span>
+                    <span class="px-1.5 py-0.5 rounded bg-deep/10 text-deep text-[9px] uppercase tracking-wider">Resources</span>
                 </button>
-                <div class="pt-4 mt-4 border-t border-borderline space-y-2">
+                <button data-tab="records" onclick="switchAdminTab('records')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-wider">11. Student marks</button>
+<button data-tab="admissions" onclick="switchAdminTab('admissions')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-wider">12. Admissions <span id="newCount" class="text-gold">0</span></button>
+<button hidden id="accessTab" data-tab="access" onclick="switchAdminTab('access')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-wider">13. Admin accounts</button>
+<div class="pt-4 mt-4 border-t border-borderline space-y-2">
                     <button type="button" onclick="exportBackupJson()" class="w-full px-4 py-2.5 rounded-md border border-gold/50 bg-parchment/60 text-ink text-[11px] uppercase tracking-[0.14em] hover:bg-gold hover:text-ivory transition-colors cursor-pointer">
                         Download Backup (.json)
                     </button>
@@ -348,7 +366,7 @@
                             <div class="flex flex-wrap gap-2">
                                 <label class="px-3 py-1.5 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.14em] cursor-pointer hover:bg-gold transition-colors">
                                     Upload Logo
-                                    <input type="file" accept="image/*" onchange="handleSingleImageUpload(event, 'logoUrl')" class="hidden" />
+                                    <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleSingleImageUpload(event, 'logoUrl')" class="hidden" />
                                 </label>
                                 <button type="button" onclick="clearSingleImage('logoUrl')" class="px-3 py-1.5 rounded border border-borderline text-[10px] uppercase tracking-[0.14em] text-muted hover:text-ink cursor-pointer">Clear</button>
                             </div>
@@ -361,7 +379,7 @@
                             <div class="flex flex-wrap gap-2">
                                 <label class="px-3 py-1.5 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.14em] cursor-pointer hover:bg-gold transition-colors">
                                     Upload Photo
-                                    <input type="file" accept="image/*" onchange="handleSingleImageUpload(event, 'heroImageUrl')" class="hidden" />
+                                    <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleSingleImageUpload(event, 'heroImageUrl')" class="hidden" />
                                 </label>
                                 <button type="button" onclick="clearSingleImage('heroImageUrl')" class="px-3 py-1.5 rounded border border-borderline text-[10px] uppercase tracking-[0.14em] text-muted hover:text-ink cursor-pointer">Use Emblem</button>
                             </div>
@@ -378,13 +396,10 @@
                             <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Footer Tagline</label>
                             <input id="ed-footerTagline" type="text" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
                         </div>
-                        <div>
-                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Admin Passcode</label>
-                            <input id="ed-adminPasscode" type="text" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
-                        </div>
+
                         <div class="sm:col-span-3">
                             <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Public Website URL (for "View Public Site" button)</label>
-                            <input id="ed-publicSiteUrl" type="text" placeholder="index.html or https://yourdomain.com" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
+                            <input id="ed-publicSiteUrl" type="text" placeholder="https://hadraiya.vercel.app/" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
                         </div>
                     </div>
                 </div>
@@ -608,7 +623,23 @@
                     </div>
                 </div>
 
-            </main>
+            <div id="tab-admissions" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Applications</p><h2>Admissions inbox</h2><label>Filter by status<select id="filter"><option>All</option><option>New</option><option>Reviewing</option><option>Accepted</option><option>Declined</option></select></label><output id="inboxMsg"></output><div id="applications"></div></div></div>
+<div id="tab-records" class="admin-panel hidden"><form id="record" class="pbox"><p class="eyebrow">Private records</p><h2>Student marklists</h2>
+<details><summary>Set up register number login</summary><section>
+<label>Register number for a new student<input id="aliasSource" maxlength="50" placeholder="Example: 0051" autocomplete="off"></label>
+<label>Firebase login alias<input readonly id="aliasResult" placeholder="Enter a register number above" onclick="this.select()"></label>
+<p>In Firebase Authentication → Users, create the student with this alias and a unique password. Copy the new UID below. Give the student only the register number and password. This tool generates the alias only.</p></section></details><p>Use the student’s UID from Firebase Authentication. Load their record before editing. Each student sees only their own published results.</p>
+<label>Student account UID<input required name="uid" pattern="[a-zA-Z0-9_-]{1,128}" autocomplete="off"></label><button type="button" id="loadRecord">Load student</button><output id="loadMsg"></output>
+<fieldset disabled id="editor"><div class="pfields"><label>Student name<input name="student" required maxlength="100"></label><label>Registration number<input name="reg" required maxlength="50"></label>
+<label>Class<input name="course" required maxlength="80"></label><label>Exam or term<input name="exam" required maxlength="100"></label></div>
+<label>Marks · one subject per line<textarea name="marks" rows="6" maxlength="5000" placeholder="Arabic | 36 | 40&#10;English | 72 | 80"></textarea></label><small>Subject | marks obtained | maximum marks. Leave blank to publish a notice only.</small>
+<label>Personal update or attendance<textarea name="note" rows="3" maxlength="2000"></textarea></label><button>Publish student record</button><output role="status"></output></fieldset></form></div><div id="tab-access" class="admin-panel hidden"><div class="pbox">
+<p class="eyebrow">Owner controls</p><h2>Admin accounts</h2>
+<article><strong>Owner</strong><p id="ownerEmail"></p></article>
+<form id="invite"><label>Google account email<input type="email" required maxlength="254" autocomplete="off" id="newAdmin" placeholder="name@example.com"></label>
+<p>Admins can publish site content and student marks, read inquiries and manage admissions. Only the owner can change account access.</p>
+<button>Add admin</button></form><output id="accessMsg" role="status"></output>
+<h3>Additional admins</h3><div id="adminList"></div></div></div></main>
         </div>
     </div>
 
@@ -636,8 +667,8 @@
             return {
                 schemaVersion: 3,
                 theme: 'sapphire-gold',
-                adminPasscode: '1433',
-                publicSiteUrl: 'index.html',
+                
+                publicSiteUrl: 'https://hadraiya.vercel.app/',
                 brandName: 'Markazul Ulama Dars',
                 brandSub: 'Chenakkalangadi · Malappuram',
                 logoUrl: 'https://raw.githubusercontent.com/BUSA2023/Hadraiya/refs/heads/main/file_000000007cc08211be292d575072aa54.png',
@@ -676,7 +707,7 @@
                         role: 'Chief Mudarris · Markazul Ulama Dars, Chenakkalangadi',
                         bio: USTHAD_FULL_BIO,
                         quote: 'Knowledge is the light of life, and Adab is the beauty of character.',
-                        photoUrl: 'usthad.jpg'
+                        photoUrl: 'https://raw.githubusercontent.com/BUSA2023/Hadraiya/main/usthad.jpg'
                     }
                 ],
                 programsHeading: 'Programs & Activities',
@@ -758,6 +789,8 @@
                     merged.updatesHeading = defaults.updatesHeading;
                 }
             }
+            for(const u of merged.usthads)if(u.photoUrl==='usthad.jpg')u.photoUrl='https://raw.githubusercontent.com/BUSA2023/Hadraiya/main/usthad.jpg'; delete merged.adminPasscode;
+            if(!/^https:\/\//i.test(merged.publicSiteUrl||'')) merged.publicSiteUrl='https://hadraiya.vercel.app/';
             return merged;
         }
 
@@ -820,63 +853,50 @@
             badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gold-light"></span><span>${escapeHtml(label)}</span>`;
         };
 
-        function handleAdminLogin(event) {
-            event.preventDefault();
-            const entered = document.getElementById('admin-passcode-input').value.trim();
-            const expected = adminDraft.adminPasscode || '1433';
-            if (entered === expected) {
-                isUnlocked = true;
-                document.getElementById('login-error').classList.add('hidden');
-                document.getElementById('admin-login-screen').classList.add('hidden');
-                document.getElementById('admin-dashboard').classList.remove('hidden');
-                populateAdminFields();
-                showToast('Welcome to the Admin Portal.');
-            } else {
-                document.getElementById('login-error').classList.remove('hidden');
-            }
-        }
-
-        function logoutAdmin() {
-            isUnlocked = false;
-            document.getElementById('admin-passcode-input').value = '';
-            document.getElementById('admin-dashboard').classList.add('hidden');
-            document.getElementById('admin-login-screen').classList.remove('hidden');
-        }
-
-        function switchAdminTab(tabId) {
+        const OWNER='markazululamahadramiyya@gmail.com';
+async function handleAdminLogin(event){
+ event.preventDefault();
+ const button=el('googleLogin');button.disabled=true;button.textContent='Signing in…';el('login-error').textContent='';
+ try{
+  const account=await service().login();
+  isUnlocked=true;el('accessTab').hidden=!account.owner;
+  el('admin-login-screen').classList.add('hidden');el('admin-dashboard').classList.remove('hidden');populateAdminFields();
+ }catch(e){
+  const errors={'auth/popup-closed-by-user':'Sign-in cancelled. Choose your approved Google account to continue.',
+   'auth/popup-blocked':'Allow pop-ups for this site and try again.',
+   'auth/unauthorized-domain':'Add this domain in Firebase Authentication settings.',
+   'auth/operation-not-allowed':'Enable the Google provider in Firebase Authentication.',
+   'access-denied':'This Google account has no admin access. Choose another account or contact the owner.',
+   'permission-denied':'Access denied. Check the approved account and Firestore rules.'};
+  el('login-error').textContent=errors[e.code]||'Could not sign in. Check your connection and Firebase setup.';
+ }finally{button.disabled=false;button.textContent='Sign in with Google'}
+}
+async function logoutAdmin(){
+ isUnlocked=false;el('admin-dashboard').classList.add('hidden');
+ try{await window.portalAPI?.logout()}finally{location.reload()}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+function showAccounts(snapshot){
+ const list=el('adminList');list.replaceChildren();
+ if(snapshot.empty)txt('p','Only the owner has access.',list);
+ snapshot.docs.forEach(d=>{
+  const card=txt('article','',list);txt('strong',d.id,card);
+  const button=txt('button','Remove access',card);button.className='secondary';
+  button.onclick=async()=>{
+   if(!confirm('Remove admin access for '+d.id+'?'))return;
+   button.disabled=true;
+   try{await service().remove(d.id);el('accessMsg').textContent='Access removed for '+d.id}
+   catch{el('accessMsg').textContent='Removal failed. Check permissions and reconnect.';button.disabled=false}
+  }
+ })
+}
+function switchAdminTab(tabId) {
             document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
-            const panel = document.getElementById('tab-' + tabId);
+            const panel = document.getElementById('tab-' + tabId);if(panel){void panel.offsetWidth;requestAnimationFrame(()=>{if(innerWidth<1024)panel.scrollIntoView({block:'start'});else window.scrollTo(0,0)})}
             if (panel) panel.classList.remove('hidden');
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === tabId);
             });
-        }
-
-        function compressImageFile(file, maxWidth, quality, callback) {
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const img = new Image();
-                img.onload = function () {
-                    const canvas = document.createElement('canvas');
-                    const scale = Math.min(1, maxWidth / (img.width || maxWidth));
-                    canvas.width = Math.max(1, Math.round(img.width * scale));
-                    canvas.height = Math.max(1, Math.round(img.height * scale));
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) {
-                        callback(e.target.result);
-                        return;
-                    }
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    try {
-                        callback(canvas.toDataURL('image/jpeg', quality));
-                    } catch (err) {
-                        callback(e.target.result);
-                    }
-                };
-                img.onerror = function () { callback(e.target.result); };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
         }
 
         function populateAdminFields() {
@@ -894,11 +914,11 @@
             document.getElementById('ed-heroImageUrlText').value = adminDraft.heroImageUrl || '';
             document.getElementById('ed-footerOrg').value = adminDraft.footerOrg || '';
             document.getElementById('ed-footerTagline').value = adminDraft.footerTagline || '';
-            document.getElementById('ed-adminPasscode').value = adminDraft.adminPasscode || '1433';
-            document.getElementById('ed-publicSiteUrl').value = adminDraft.publicSiteUrl || 'index.html';
 
-            document.getElementById('header-public-link').href = adminDraft.publicSiteUrl || 'index.html';
-            document.getElementById('login-public-link').href = adminDraft.publicSiteUrl || 'index.html';
+            document.getElementById('ed-publicSiteUrl').value = adminDraft.publicSiteUrl || 'https://hadraiya.vercel.app/';
+
+            document.getElementById('header-public-link').href = adminDraft.publicSiteUrl || 'https://hadraiya.vercel.app/';
+            document.getElementById('login-public-link').href = adminDraft.publicSiteUrl || 'https://hadraiya.vercel.app/';
 
             document.getElementById('ed-updatesHeading').value = adminDraft.updatesHeading || '';
             const savedPause = Number(adminDraft.marqueeSpeed);
@@ -956,14 +976,12 @@
         }
 
         function handleSingleImageUpload(event, field) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            compressImageFile(file, 900, 0.72, (dataUrl) => {
-                adminDraft[field] = dataUrl;
+            editImage(event.target,field==='logoUrl'?'logo':'hero', (url) => {
+                adminDraft[field] = url;
                 const textEl = document.getElementById('ed-' + field + 'Text');
-                if (textEl) textEl.value = dataUrl;
+                if (textEl) textEl.value = url;
                 renderSingleImagePreviews();
-                showToast('Image optimized. Click Save & Publish.');
+
             });
         }
 
@@ -985,7 +1003,7 @@
                         </div>
                         <label class="px-2.5 py-1 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.12em] cursor-pointer hover:bg-gold">
                             Upload Photo
-                            <input type="file" accept="image/*" onchange="handleUpdateImageUpload(event, ${i})" class="hidden" />
+                            <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleUpdateImageUpload(event, ${i})" class="hidden" />
                         </label>
                     </div>
                     <div class="sm:col-span-9 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1007,12 +1025,10 @@
         }
 
         function handleUpdateImageUpload(event, index) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            compressImageFile(file, 720, 0.72, (dataUrl) => {
-                adminDraft.updates[index].imageUrl = dataUrl;
+            editImage(event.target,'highlight', (url) => {
+                adminDraft.updates[index].imageUrl = url;
                 renderAdminUpdatesList();
-                showToast('Highlight photo uploaded. Click Save & Publish.');
+
             });
         }
 
@@ -1044,14 +1060,14 @@
                     <div class="sm:col-span-3 flex flex-col items-center gap-2.5">
                         <div class="w-28 h-28 rounded-full p-1 border-2 border-gold/60 bg-ivory overflow-hidden flex items-center justify-center shadow-sm">
                             <div class="w-full h-full rounded-full overflow-hidden bg-deep/10 flex items-center justify-center">
-                                ${u.photoUrl ? `<img src="${escapeHtml(u.photoUrl)}" onerror="this.parentElement.innerHTML='<span class=\\'text-xs text-muted\\'>No Photo</span>'" class="w-full h-full object-cover object-top" />` : `<span class="text-xs text-muted">No Photo</span>`}
+                                <span id="missing${i}" hidden class="text-xs text-muted">Check photo URL</span><img id="portrait${i}" alt="Usthad" src="${escapeHtml(u.photoUrl||'')}" onerror="portraitError(this,${i})" class="w-full h-full object-cover object-top" />
                             </div>
                         </div>
-                        <input type="text" value="${escapeHtml(u.photoUrl)}" oninput="adminDraft.usthads[${i}].photoUrl = this.value" placeholder="usthad.jpg or URL" class="w-full px-2.5 py-1.5 rounded border border-borderline bg-ivory text-[11px] text-center" />
+                        <input type="text" value="${escapeHtml(u.photoUrl)}" oninput="adminDraft.usthads[${i}].photoUrl = this.value.trim();previewPortrait(${i},this.value)" placeholder="usthad.jpg or URL" class="w-full px-2.5 py-1.5 rounded border border-borderline bg-ivory text-[11px] text-center" />
                         <label class="px-3 py-1.5 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.12em] cursor-pointer hover:bg-gold">
                             Upload Photo
-                            <input type="file" accept="image/*" onchange="handleUsthadPhotoUpload(event, ${i})" class="hidden" />
-                        </label>
+                            <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleUsthadPhotoUpload(event, ${i})" class="hidden" />
+                        </label><button type="button" class="editPhoto" onclick="editImage(document.getElementById('portrait${i}').src,'usthad',url=>{adminDraft.usthads[${i}].photoUrl=url;renderAdminUsthadsList()})">Adjust photo</button>
                     </div>
                     <div class="sm:col-span-9 space-y-2.5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1075,12 +1091,10 @@
         }
 
         function handleUsthadPhotoUpload(event, index) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            compressImageFile(file, 720, 0.78, (dataUrl) => {
-                adminDraft.usthads[index].photoUrl = dataUrl;
+            editImage(event.target,'usthad', (url) => {
+                adminDraft.usthads[index].photoUrl = url;
                 renderAdminUsthadsList();
-                showToast('Usthad photo uploaded. Click Save & Publish.');
+
             });
         }
 
@@ -1147,7 +1161,7 @@
                     <div class="flex flex-wrap gap-2">
                         <label class="px-3 py-1 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.12em] cursor-pointer hover:bg-gold">
                             Upload Photo
-                            <input type="file" accept="image/*" onchange="handlePhotoUpload(event, ${i})" class="hidden" />
+                            <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handlePhotoUpload(event, ${i})" class="hidden" />
                         </label>
                         <button type="button" onclick="adminDraft.gallery[${i}].imageUrl = ''; renderAdminGalleryList();" class="px-2.5 py-1 rounded border border-borderline text-[10px] uppercase text-muted cursor-pointer">Clear Photo</button>
                         <button type="button" onclick="adminDraft.gallery.splice(${i}, 1); renderAdminGalleryList();" class="ml-auto text-[10px] uppercase text-red-700 cursor-pointer">Remove</button>
@@ -1168,15 +1182,13 @@
         }
 
         function handlePhotoUpload(event, index) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            compressImageFile(file, 900, 0.72, (dataUrl) => {
-                adminDraft.gallery[index].imageUrl = dataUrl;
+            editImage(event.target,'gallery', (url) => {
+                adminDraft.gallery[index].imageUrl = url;
                 if (adminDraft.gallery[index].status === 'Soon') {
                     adminDraft.gallery[index].status = String(new Date().getFullYear());
                 }
                 renderAdminGalleryList();
-                showToast('Gallery photo loaded. Click Save & Publish.');
+
             });
         }
 
@@ -1373,8 +1385,8 @@
                 adminDraft.heroImageUrl = document.getElementById('ed-heroImageUrlText').value.trim();
                 adminDraft.footerOrg = document.getElementById('ed-footerOrg').value.trim();
                 adminDraft.footerTagline = document.getElementById('ed-footerTagline').value.trim();
-                adminDraft.adminPasscode = document.getElementById('ed-adminPasscode').value.trim() || '1433';
-                adminDraft.publicSiteUrl = document.getElementById('ed-publicSiteUrl').value.trim() || 'index.html';
+
+                adminDraft.publicSiteUrl = document.getElementById('ed-publicSiteUrl').value.trim() || 'https://hadraiya.vercel.app/';
 
                 adminDraft.updatesHeading = document.getElementById('ed-updatesHeading').value.trim();
                 adminDraft.marqueeSpeed = Number(document.getElementById('ed-marqueeSpeed').value) || 4;
@@ -1417,7 +1429,7 @@
                 if (window.cloudBridge && window.cloudBridge.isReady()) {
                     window.cloudBridge.saveSiteData(adminDraft);
                 } else {
-                    showToast('Saved locally! Open index.html to view.');
+                    showToast('Saved locally! Cloud sync is required for the public site.');
                 }
             } catch (err) {
                 console.error(err);
@@ -1443,10 +1455,83 @@
          FIREBASE REAL-TIME SYNC MODULE (ADMIN PORTAL)
          Matches index.html Firebase Configuration
          ========================================================= -->
-    <script type="module">
+    <script>
+const el=id=>document.getElementById(id);
+const msg=(form,t)=>form.querySelector('output').textContent=t;
+async function action(form,fn){
+ const button=form.querySelector('button');button.disabled=true;
+ msg(form,'Working…');
+ try{await fn()}catch(e){msg(form,e.message||'Please try again.')}finally{button.disabled=false}
+}
+function service(){if(!window.portalAPI)throw Error('Cannot connect to Firebase. Check your connection and reload.');return window.portalAPI}
+function txt(tag,value,parent){const node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
+
+el('ownerEmail').textContent=OWNER;
+el('invite').onsubmit=async e=>{
+ e.preventDefault();const email=el('newAdmin').value.trim().toLowerCase(),out=el('accessMsg'),btn=e.target.querySelector('button');
+ if(email===OWNER||email.includes('/')||!email.includes('.')){out.textContent='Enter a different valid Google email.';return}
+ if(!confirm('Grant full staff access to '+email+'?'))return;
+ btn.disabled=true;out.textContent='Saving…';
+ try{await service().grant(email);out.textContent='Access granted to '+email+'. Share the admin page link privately.';el('newAdmin').value=''}
+ catch{out.textContent='Could not add this account. Check permissions and connection.'}finally{btn.disabled=false}
+};
+function previewPortrait(i,value){
+ const img=el('portrait'+i);img.hidden=false;el('missing'+i).hidden=true;
+ img.src=value.trim();
+}
+function portraitError(img,i){
+ if(img.getAttribute('src')==='usthad.jpg'){img.src='https://raw.githubusercontent.com/BUSA2023/Hadraiya/refs/heads/main/usthad.jpg';return}
+ img.hidden=true;el('missing'+i).hidden=false;
+}
+let entries=[];
+window.receiveApplications=list=>{entries=list;el('newCount').textContent=list.filter(x=>x.status==='New').length;drawInbox()};
+el('filter').onchange=drawInbox;
+function drawInbox(){
+ const box=el('applications');box.replaceChildren();
+ const rows=entries.filter(x=>el('filter').value==='All'||x.status===el('filter').value);
+ if(!rows.length)txt('p','No applications in this view.',box);
+ for(const item of rows){
+ const card=txt('details','',box);txt('summary',item.student+' · '+item.course+' · '+item.status,card);
+ const section=txt('section','',card);
+ for(const [k,v] of Object.entries({'Reference':item.id,'Received':item.createdAt?.toDate().toLocaleString(),'Date of birth':item.dob,'Father or guardian':item.father,'Phone':item.phone,'Town':item.town,'Previous school':item.school,'Aadhaar ending':item.last4}))if(v)txt('p',k+' · '+v,section);
+ const label=txt('label','Application status',section),select=txt('select','',label);
+ for(const status of ['New','Reviewing','Accepted','Declined'])select.add(new Option(status,status,false,status===item.status));
+ const save=txt('button','Save status',section);
+ save.onclick=async()=>{save.disabled=true;try{await service().status(item.id,select.value);el('inboxMsg').textContent='Status saved.'}catch{el('inboxMsg').textContent='Could not save. Check access.'}finally{save.disabled=false}};
+ }}
+function studentAlias(value){
+ const id=value.trim().toLowerCase();
+ if(!/^[a-z0-9][a-z0-9_-]{0,49}$/.test(id))return '';
+ return 'reg-'+id+'@students.hadra-aaa89.invalid';
+}
+el('aliasSource').oninput=e=>{el('aliasResult').value=studentAlias(e.target.value)};
+const rec=el('record'),fields=rec.elements;
+let loaded='';
+fields.uid.oninput=()=>{loaded='';el('editor').disabled=true;el('loadMsg').textContent='';for(const k of ['student','reg','course','exam','note','marks'])fields[k].value=''};
+el('loadRecord').onclick=async()=>{
+ if(!fields.uid.reportValidity())return;
+ const uid=fields.uid.value;fields.uid.oninput();el('loadMsg').textContent='Loading…';
+ try{const data=await service().read(uid);if(uid!==fields.uid.value)return;
+ for(const k of ['student','reg','course','exam','note'])fields[k].value=data?.[k]||'';
+ fields.marks.value=(data?.rows||[]).map(r=>[r.subject,r.score,r.max].join(' | ')).join('\n');
+ loaded=uid;el('editor').disabled=false;el('loadMsg').textContent=data?'Editing the published record. Saving replaces this marklist.':'New record. Verify the UID against Firebase before publishing.';
+ el('editor').querySelector('output').textContent='';
+ }catch{el('loadMsg').textContent='Could not load this record. Check your access.'}
+};
+rec.onsubmit=e=>{e.preventDefault();if(!loaded||loaded!==fields.uid.value)return;
+ action(el('editor'),async()=>{
+ const data={};for(const k of ['student','reg','course','exam','note'])data[k]=fields[k].value.trim();
+ data.rows=fields.marks.value.split(/\n/).filter(s=>s.trim()).map((line,i)=>{
+ const parts=line.split('|').map(v=>v.trim()),[subject,a,b]=parts,score=Number(a),max=Number(b);
+ if(parts.length!==3||!subject||!a||!b||!Number.isFinite(score)||!Number.isFinite(max)||score<0||max<=0||score>max)throw Error('Check marks on line '+(i+1)+'. Use Subject | score | maximum.');
+ return {subject,score,max}});
+ await service().publish(loaded,data);msg(el('editor'),'Student record published.');
+ })};
+</script>
+<script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, inMemoryPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, getDocFromServer, serverTimestamp, updateDoc, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const MY_FIREBASE_CONFIG = {
             apiKey: "AIzaSyD9SgLP6Mj0lmefZy0BU20sZUoNQWf0jJU",
@@ -1472,16 +1557,43 @@
                 const app = initializeApp(MY_FIREBASE_CONFIG);
                 db = getFirestore(app);
 
-                // Only attempt Anonymous Auth on http/https origins; isolate so Auth never blocks Firestore
-                if (window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
-                    try {
-                        const auth = getAuth(app);
-                        await signInAnonymously(auth);
-                    } catch (authErr) {
-                        console.warn('Anonymous Auth skipped:', authErr && authErr.code ? authErr.code : authErr);
-                    }
-                }
 
+const auth=getAuth(app);
+await setPersistence(auth,inMemoryPersistence);
+const ref=(group,id)=>doc(db,group,id);
+const logout=()=>signOut(auth);
+
+window.portalAPI={logout,uploadToken:()=>auth.currentUser.getIdToken(),
+ read:async id=>(await getDocFromServer(ref('darsStudents',id))).data(),
+ publish:(id,data)=>setDoc(ref('darsStudents',id),{...data,updatedAt:serverTimestamp()}),
+ status:(id,status)=>updateDoc(ref('darsAdmissions',id),{status}),
+ grant:email=>setDoc(ref('darsGoogleAdmins',email),{active:true,addedAt:serverTimestamp()}),
+ remove:email=>deleteDoc(ref('darsGoogleAdmins',email)),
+ async login(){
+ const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+ const {user}=await signInWithPopup(auth,provider);
+ try{
+  const token=await user.getIdTokenResult();
+  const email=(token.claims.email||'').toLowerCase();
+  const deny=()=>{throw Object.assign(new Error('Access denied'),{code:'access-denied'})};
+  if(token.signInProvider!=='google.com'||token.claims.email_verified!==true||!email||email.includes('/'))deny();
+  const owner=email===OWNER;
+  const role=ref('darsGoogleAdmins',email);
+  const snap=await getDocFromServer(role);
+  if(!owner&&snap.data()?.active!==true)deny();
+  if(owner){
+   onSnapshot(collection(db,'darsGoogleAdmins'),showAccounts,()=>{el('accessMsg').textContent='Cannot load accounts. Check Firestore rules.'});
+  }else{
+   onSnapshot(role,s=>{if(!s.metadata.fromCache&&s.data()?.active!==true)logoutAdmin()},()=>logoutAdmin());
+  }
+  startAdmin();return {owner};
+ }catch(error){await logout();throw error}
+ }};
+function startAdmin(){
+ onSnapshot(collection(db,'darsAdmissions'),snap=>{
+ const list=snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.createdAt?.seconds-a.createdAt?.seconds);
+ window.receiveApplications(list);
+ },()=>document.getElementById('inboxMsg').textContent='Unable to load admissions. Check Firestore permissions.');
                 setBadge('Cloud Synced');
 
                 const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'siteConfig', 'main');
@@ -1519,6 +1631,7 @@
                     },
                     (err) => console.warn('Inquiries sync unavailable (using local mode):', err && err.code ? err.code : err)
                 );
+            }
             } catch (err) {
                 console.warn('Firebase init fallback (local mode):', err);
                 setBadge('Local Mode');
@@ -1562,5 +1675,85 @@
             initFirebase().catch(() => setBadge('Local Mode'));
         }
     </script>
+<style>
+#studio{margin:auto;background:rgb(var(--c-ivory));color:rgb(var(--c-ink));width:min(760px,96vw);max-height:94dvh;overflow:auto;padding:22px;border:1px solid rgb(var(--c-border));border-radius:20px;box-shadow:0 22px 90px #0004}
+#studio::backdrop{background:#0c182ccc}
+#studio h2{font:600 29px Georgia,serif;margin-bottom:16px}
+#studio .work{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center}
+#studio canvas{width:100%;touch-action:none;cursor:grab;border-radius:10px;background:#eee}
+#studio canvas:active{cursor:grabbing}
+#studio canvas.circle{border-radius:50%}
+#studio button,.editPhoto{border:1px solid rgb(var(--c-border));border-radius:8px;padding:9px 12px;font-size:12px;color:rgb(var(--c-deep));font-weight:600;background:rgb(var(--c-parchment))}
+#studio button:disabled{opacity:.55}
+#studio #commitPhoto{background:rgb(var(--c-deep));color:rgb(var(--c-ivory))}
+#studio label,#studio p{display:block;font-size:13px;line-height:1.5;margin:10px 0}
+#studio input{width:100%;display:block;accent-color:rgb(var(--c-deep))}
+#studio output{float:right}#studio footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#studio #studioStatus{color:rgb(var(--c-gold-dark));font-weight:600}
+@media(max-width:620px){#studio .work{display:block}#studio canvas{max-width: min(100%,35dvh);margin:auto}#studio{padding:16px}}
+</style>
+<dialog id="studio" aria-labelledby="studioHeading">
+<h2 id="studioHeading">Adjust photo</h2>
+<div class="work"><div><canvas id="crop" tabindex="0" aria-label="Drag photo or use arrow keys to reposition"></canvas><p>Drag the photo or use arrow keys to position it.</p></div>
+<fieldset id="knobs"><button type="button" id="leftTurn">↶ Left</button> <button type="button" id="rightTurn">↷ Right</button>
+<label>Zoom <output id="zoomOut"></output><input id="zoom" type="range" min="100" max="400" value="100"></label>
+<label>Brightness <output id="brightOut"></output><input id="bright" type="range" min="40" max="160" value="100"></label>
+<label>Contrast <output id="contrastOut"></output><input id="contrast" type="range" min="40" max="160" value="100"></label>
+<button id="resetPhoto">Reset</button></fieldset></div>
+<p>Upload makes this image public on GitHub immediately. The site uses it after Save &amp; Publish. Only upload photos you have permission to share.</p>
+<p id="studioStatus" role="status"></p><footer><button id="cancelPhoto">Cancel</button><button id="commitPhoto">Upload to GitHub</button></footer>
+</dialog>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),dialog=$('studio'),canvas=$('crop'),ctx=canvas.getContext('2d'),status=$('studioStatus');
+ const sliders=['zoom','bright','contrast'];
+ let image,kind,turn,x,y,drag,apply,busy=false,sourceURL,session=0;
+ function draw(){
+ if(!image)return;
+ const w=canvas.width,h=canvas.height,r=turn%2!==0,iw=r?image.height:image.width,ih=r?image.width:image.height;
+ const scale=Math.max(w/iw,h/ih)*$('zoom').value/100;
+ const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
+ x=clamp(x,Math.max(0,(iw*scale-w)/2));y=clamp(y,Math.max(0,(ih*scale-h)/2));
+ ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2+x,h/2+y);ctx.rotate(turn*Math.PI/2);
+ ctx.filter='brightness('+$('bright').value+'%) contrast('+$('contrast').value+'%)';
+ ctx.scale(scale,scale);ctx.drawImage(image,-image.width/2,-image.height/2);ctx.restore();
+ sliders.forEach(k=>$(k+'Out').value=$(k).value+'%');
+ }
+ function reset(){turn=x=y=0;sliders.forEach(k=>$(k).value=100);draw()}
+ sliders.forEach(k=>$(k).oninput=draw);
+ $('leftTurn').onclick=()=>{turn--;x=y=0;draw()};$('rightTurn').onclick=()=>{turn++;x=y=0;draw()};$('resetPhoto').onclick=reset;
+ canvas.onpointerdown=e=>{if(busy)return;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y]};
+ canvas.onlostpointercapture=()=>drag=null;
+ canvas.onpointermove=e=>{if(!drag||busy)return;x=drag[2]+(e.clientX-drag[0])*canvas.width/canvas.clientWidth;y=drag[3]+(e.clientY-drag[1])*canvas.height/canvas.clientHeight;draw()};
+ canvas.onkeydown=e=>{if(!busy&&e.key.startsWith('Arrow')){e.preventDefault();x+=({ArrowLeft:-10,ArrowRight:10}[e.key]||0);y+=({ArrowUp:-10,ArrowDown:10}[e.key]||0);draw()}};
+ $('cancelPhoto').onclick=()=>dialog.close();
+ dialog.oncancel=e=>{if(busy)e.preventDefault()};
+ dialog.onclose=()=>{session++;if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;image=drag=apply=null};
+ window.editImage=async(input,type,fn)=>{
+ const file=input?.files?.[0];if(input?.files){input.value='';if(!file)return}
+ if(file&&(!/^image\/(jpeg|png|webp)$/i.test(file.type)||file.size>20000000)){showToast('Choose JPEG, PNG or WebP under 20 MB.');return}
+ const id=++session;kind=type;apply=fn;image=null;canvas.width=kind==='usthad'||kind==='logo'?800:1200;canvas.height=canvas.width===800?800:900;
+ canvas.className=canvas.width===800?'circle':'';dialog.showModal();status.textContent='Loading photo…';$('knobs').disabled=$('commitPhoto').disabled=true;
+ const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';
+ img.src=file?(sourceURL=URL.createObjectURL(file)):input;
+ try{await img.decode();if(session!==id)return;image=img;reset();status.textContent='';$('knobs').disabled=$('commitPhoto').disabled=false}
+ catch{if(session===id)status.textContent='Cannot edit this image directly. Download it and select Upload Photo.'}
+ };
+ $('commitPhoto').onclick=async()=>{
+ if(!image||busy)return;
+ busy=true;$('knobs').disabled=$('commitPhoto').disabled=$('cancelPhoto').disabled=true;status.textContent='Uploading…';
+ try{
+ const data=kind==='logo'?canvas.toDataURL('image/png'):canvas.toDataURL('image/jpeg',.91);
+ if(data.length>3000000)throw Error('Choose a smaller image.');
+ const token=await service().uploadToken();
+ const response=await fetch('/api/upload',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({kind,image:data}),signal:AbortSignal.timeout(35000)});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.url)throw Error(result.error||'Upload unavailable. Check the admin Vercel function.');
+ apply(result.url);dialog.close();showToast('Uploaded to GitHub. Click Save & Publish to update the site.');
+ }catch(error){status.textContent=error.message||'Upload failed. Try again.'}
+ finally{busy=false;$('knobs').disabled=$('commitPhoto').disabled=$('cancelPhoto').disabled=false}
+ };
+})();
+</script>
 </body>
 </html>
