@@ -155,6 +155,19 @@
 .admin-panel:not(.hidden),.pbox details[open] section,.pbox:not([hidden]){animation:panelIn .36s ease-out}
 @media(max-width:600px){.pfields{grid-template-columns:1fr;gap:4px}.pbox input{font-size:16px!important}}
 @media(prefers-reduced-motion:reduce){.admin-panel,.page-view,.pbox,.pbox *{animation:none!important}}
+</style><style>
+.hcard{padding:16px;border:1px solid rgb(var(--c-border));border-radius:14px;background:rgb(var(--c-parchment)/.4);font-size:13px}
+.hrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.hrow strong{margin-right:auto}.hrow button,.hrow select,.hfile{padding:8px 11px;border:1px solid rgb(var(--c-border));border-radius:7px;background:rgb(var(--c-ivory));cursor:pointer;font-size:12px}
+.hrow button:disabled{opacity:.35;cursor:default}.hrow .hfile{background:rgb(var(--c-deep));color:rgb(var(--c-ivory))}
+.hprev{display:flex;gap:16px;align-items:center;overflow-wrap:anywhere;padding:12px;background:rgb(var(--c-ivory));border-radius:9px;overflow:hidden}
+.hprev img,.hblank{width:32%;aspect-ratio:4/3;object-fit:cover;flex:none;border-radius:6px}
+.hblank{display:grid;place-items:center;background:rgb(var(--c-deep));color:rgb(var(--c-gold-light))}
+.hprev.full{aspect-ratio:3;padding:0;justify-content:center}.hprev.full img{width:100%;height:100%;object-fit:contain;aspect-ratio:3}
+.hprev b{display:block;font:600 22px/1.2 Georgia,serif}.hprev small{color:rgb(var(--c-gold-dark));letter-spacing:.08em;text-transform:uppercase}
+.hcard label:not(.hfile){display:block;margin-top:8px}.hcard input[type=text]{display:block;width:100%;padding:9px;margin-top:4px;background:rgb(var(--c-ivory));border:1px solid rgb(var(--c-border));border-radius:6px}
+.hcard .hint{font-size:12px;color:rgb(var(--c-muted));margin-bottom:10px}
+@media(max-width:500px){.hcard{padding:10px}.hprev b{font-size:17px}.hprev{gap:8px}.hrow button{padding:7px}}
 </style></head>
 <body class="bg-ivory text-ink font-sans antialiased min-h-screen flex flex-col">
 
@@ -220,7 +233,7 @@
             <!-- Sidebar Tabs -->
             <aside class="lg:col-span-3 min-w-0 space-y-1.5">
                 <button type="button" data-tab="general" onclick="switchAdminTab('general')" class="tab-btn active w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer">1. General, Theme &amp; Home</button>
-                <button type="button" data-tab="updates" onclick="switchAdminTab('updates')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline bg-ivory text-xs uppercase tracking-[0.14em] hover:border-gold transition-colors cursor-pointer">2. Body Highlights Slider</button>
+                <button type="button" data-tab="updates" onclick="switchAdminTab('updates')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline bg-ivory text-xs uppercase tracking-[0.14em] hover:border-gold transition-colors cursor-pointer">2. New Updates &amp; Highlights</button>
                 <button type="button" data-tab="about" onclick="switchAdminTab('about')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline bg-ivory text-xs uppercase tracking-[0.14em] hover:border-gold transition-colors cursor-pointer">3. About, Vision &amp; Mission</button>
                 <button type="button" data-tab="usthad" onclick="switchAdminTab('usthad')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline bg-ivory text-xs uppercase tracking-[0.14em] hover:border-gold transition-colors cursor-pointer">4. Usthad &amp; Round Photo</button>
                 <button type="button" data-tab="programs" onclick="switchAdminTab('programs')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline bg-ivory text-xs uppercase tracking-[0.14em] hover:border-gold transition-colors cursor-pointer">5. Programs</button>
@@ -365,7 +378,7 @@
                             <input id="ed-logoUrlText" type="text" oninput="adminDraft.logoUrl = this.value; renderSingleImagePreviews();" placeholder="Image URL or filename" class="w-full px-2.5 py-1.5 rounded border border-borderline bg-ivory text-xs" />
                             <div class="flex flex-wrap gap-2">
                                 <label class="px-3 py-1.5 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.14em] cursor-pointer hover:bg-gold transition-colors">
-                                    Upload Logo
+                                    Upload
                                     <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleSingleImageUpload(event, 'logoUrl')" class="hidden" />
                                 </label>
                                 <button type="button" onclick="clearSingleImage('logoUrl')" class="px-3 py-1.5 rounded border border-borderline text-[10px] uppercase tracking-[0.14em] text-muted hover:text-ink cursor-pointer">Clear</button>
@@ -378,7 +391,7 @@
                             <input id="ed-heroImageUrlText" type="text" oninput="adminDraft.heroImageUrl = this.value; renderSingleImagePreviews();" placeholder="Image URL or filename" class="w-full px-2.5 py-1.5 rounded border border-borderline bg-ivory text-xs" />
                             <div class="flex flex-wrap gap-2">
                                 <label class="px-3 py-1.5 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.14em] cursor-pointer hover:bg-gold transition-colors">
-                                    Upload Photo
+                                    Upload
                                     <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleSingleImageUpload(event, 'heroImageUrl')" class="hidden" />
                                 </label>
                                 <button type="button" onclick="clearSingleImage('heroImageUrl')" class="px-3 py-1.5 rounded border border-borderline text-[10px] uppercase tracking-[0.14em] text-muted hover:text-ink cursor-pointer">Use Emblem</button>
@@ -408,8 +421,8 @@
                 <div id="tab-updates" class="admin-panel hidden space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderline pb-2">
                         <div>
-                            <h3 class="font-serif text-2xl font-semibold text-deep">Body Highlights &amp; Updates Slider</h3>
-                            <p class="text-xs text-muted">Displayed in the Home page body below the hero section.</p>
+                            <h3 class="font-serif text-2xl font-semibold text-deep">New Updates &amp; Highlights</h3>
+                            <p class="text-xs text-muted">Choose a layout per slide. Save &amp; Publish updates the homepage. Removing all slides hides this section.</p>
                         </div>
                         <button type="button" onclick="addAdminUpdate()" class="px-3.5 py-1.5 rounded bg-deep text-ivory text-[11px] uppercase tracking-[0.14em] hover:bg-gold cursor-pointer">+ Add Highlight</button>
                     </div>
@@ -993,45 +1006,45 @@ function switchAdminTab(tabId) {
         }
 
         // --- Updates Slider ---
-        function renderAdminUpdatesList() {
-            const wrap = document.getElementById('admin-updates-list');
-            wrap.innerHTML = (adminDraft.updates || []).map((u, i) => `
-                <div class="p-4 rounded-lg border border-borderline bg-parchment/30 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                    <div class="sm:col-span-3 flex flex-col items-center gap-2">
-                        <div class="w-full h-20 rounded border border-borderline bg-ivory overflow-hidden flex items-center justify-center">
-                            ${u.imageUrl ? `<img src="${escapeHtml(u.imageUrl)}" class="w-full h-full object-cover" />` : `<span class="text-[10px] text-muted">No Image</span>`}
-                        </div>
-                        <label class="px-2.5 py-1 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.12em] cursor-pointer hover:bg-gold">
-                            Upload Photo
-                            <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleUpdateImageUpload(event, ${i})" class="hidden" />
-                        </label>
-                    </div>
-                    <div class="sm:col-span-9 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <input type="text" value="${escapeHtml(u.tag)}" oninput="adminDraft.updates[${i}].tag = this.value" placeholder="Tag (e.g. Majlis)" class="px-3 py-2 rounded border border-borderline bg-ivory text-xs" />
-                        <input type="text" value="${escapeHtml(u.date)}" oninput="adminDraft.updates[${i}].date = this.value" placeholder="Date / Label" class="px-3 py-2 rounded border border-borderline bg-ivory text-xs" />
-                        <input type="text" value="${escapeHtml(u.title)}" oninput="adminDraft.updates[${i}].title = this.value" placeholder="Update Headline" class="sm:col-span-2 px-3 py-2 rounded border border-borderline bg-ivory text-xs" />
-                        <div class="sm:col-span-2 flex justify-end">
-                            <button type="button" onclick="adminDraft.updates.splice(${i}, 1); renderAdminUpdatesList();" class="text-[10px] uppercase tracking-[0.14em] text-red-700 hover:underline cursor-pointer">Remove</button>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function addAdminUpdate() {
-            if (!Array.isArray(adminDraft.updates)) adminDraft.updates = [];
-            adminDraft.updates.push({ tag: 'Update', date: 'New', title: 'New Highlight Title', imageUrl: '' });
-            renderAdminUpdatesList();
-        }
-
-        function handleUpdateImageUpload(event, index) {
-            editImage(event.target,'highlight', (url) => {
-                adminDraft.updates[index].imageUrl = url;
-                renderAdminUpdatesList();
-
-            });
-        }
-
+        function renderAdminUpdatesList(){
+ const list=adminDraft.updates;
+ const wrap=document.getElementById('admin-updates-list');
+ wrap.replaceChildren();
+ if(!list.length)txt('p','No highlights. Add a highlight to show this section.',wrap);
+ list.forEach((u,i)=>{
+ const full=u.layout==='banner';
+ const card=txt('article','',wrap);card.className='hcard';
+ const row=()=>{const r=txt('div','',card);r.className='hrow';return r};
+ const button=(r,name,fn,disabled=false)=>{const b=txt('button',name,r);b.type='button';b.onclick=fn;b.disabled=disabled};
+ const top=row();txt('strong','Highlight '+(i+1),top);
+ function move(n){[list[i],list[n]]=[list[n],list[i]];renderAdminUpdatesList();wrap.children[n].scrollIntoView({block:'center'})}
+ button(top,'↑ Up',()=>move(i-1),i===0);button(top,'↓ Down',()=>move(i+1),i===list.length-1);
+ button(top,'Remove',()=>{if(confirm('Remove this highlight from the slider?')){list.splice(i,1);renderAdminUpdatesList()}});
+ const layout=row(),select=txt('select','',layout);select.setAttribute('aria-label','Layout for highlight '+(i+1));
+ select.add(new Option('Image + text','story',false,!full));select.add(new Option('Full banner','banner',false,full));
+ select.onchange=()=>{u.layout=select.value;renderAdminUpdatesList()};
+ txt('span',full?'1500 × 500 px · 3:1':'1200 × 900 px · 4:3',layout);
+ const prev=txt('div','',card);prev.className='hprev'+(full?' full':'');
+ if(u.imageUrl){const img=txt('img','',prev);img.src=u.imageUrl;img.alt='Highlight preview';img.onerror=()=>{img.alt='Image unavailable. Try again or replace it.'}}
+ else txt('span',full?'Upload a wide banner':'M',prev).className=full?'':'hblank';
+ let title,meta;
+ function refresh(){if(!full){title.textContent=u.title||'Headline';meta.textContent=[u.tag,u.date].filter(Boolean).join(' · ')}}
+ if(!full){const copy=txt('div','',prev);meta=txt('small','',copy);title=txt('b','',copy);refresh()}
+ const actions=row(),label=txt('label','Upload',actions);label.className='hfile';
+ const file=txt('input','',label);file.type='file';file.hidden=true;file.accept='image/jpeg,image/png,image/webp';
+ const edit=source=>editImage(source,'highlight',url=>{u.imageUrl=url;renderAdminUpdatesList()},full);
+ file.onchange=()=>edit(file);
+ if(u.imageUrl){button(actions,'Adjust photo',()=>edit(u.imageUrl));button(actions,'Clear image',()=>{u.imageUrl='';renderAdminUpdatesList()})}
+ if(full)txt('p','The banner has no text overlay. Use Adjust photo to recrop an existing image.',card).className='hint';
+ function field(key,label){const node=txt('input','',txt('label',label,card));node.type='text';node.value=u[key]||'';node.oninput=()=>{u[key]=node.value;refresh()}}
+ if(!full){field('tag','Category');field('date','Date or label')}
+ field('title',full?'Image description for screen readers and enlarged view':'Headline');
+ });
+}
+function addAdminUpdate(){
+ adminDraft.updates.push({layout:'story',tag:'',date:'',title:'',imageUrl:''});renderAdminUpdatesList();
+ document.getElementById('admin-updates-list').lastElementChild.scrollIntoView({block:'center'})
+}
         // --- Pillars ---
         function renderAdminPillarsList() {
             const wrap = document.getElementById('admin-pillars-list');
@@ -1065,7 +1078,7 @@ function switchAdminTab(tabId) {
                         </div>
                         <input type="text" value="${escapeHtml(u.photoUrl)}" oninput="adminDraft.usthads[${i}].photoUrl = this.value.trim();previewPortrait(${i},this.value)" placeholder="usthad.jpg or URL" class="w-full px-2.5 py-1.5 rounded border border-borderline bg-ivory text-[11px] text-center" />
                         <label class="px-3 py-1.5 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.12em] cursor-pointer hover:bg-gold">
-                            Upload Photo
+                            Upload
                             <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleUsthadPhotoUpload(event, ${i})" class="hidden" />
                         </label><button type="button" class="editPhoto" onclick="editImage(document.getElementById('portrait${i}').src,'usthad',url=>{adminDraft.usthads[${i}].photoUrl=url;renderAdminUsthadsList()})">Adjust photo</button>
                     </div>
@@ -1160,7 +1173,7 @@ function switchAdminTab(tabId) {
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <label class="px-3 py-1 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.12em] cursor-pointer hover:bg-gold">
-                            Upload Photo
+                            Upload
                             <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handlePhotoUpload(event, ${i})" class="hidden" />
                         </label>
                         <button type="button" onclick="adminDraft.gallery[${i}].imageUrl = ''; renderAdminGalleryList();" class="px-2.5 py-1 rounded border border-borderline text-[10px] uppercase text-muted cursor-pointer">Clear Photo</button>
@@ -1370,6 +1383,9 @@ function switchAdminTab(tabId) {
         }
 
         function saveAdminChanges() {
+ const bad=adminDraft.updates.findIndex(u=>u.layout==='banner'?!u.imageUrl:!String(u.title||'').trim());
+ if(bad!==-1){switchAdminTab('updates');const card=document.getElementById('admin-updates-list').children[bad];setTimeout(()=>card.scrollIntoView({block:'center'}),80);showToast('Highlight '+(bad+1)+': add the missing banner or headline.');return}
+
             try {
                 adminDraft.schemaVersion = 3;
                 adminDraft.theme = document.getElementById('ed-theme').value || 'sapphire-gold';
@@ -1690,7 +1706,7 @@ function startAdmin(){
 #studio input{width:100%;display:block;accent-color:rgb(var(--c-deep))}
 #studio output{float:right}#studio footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #studio #studioStatus{color:rgb(var(--c-gold-dark));font-weight:600}
-@media(max-width:620px){#studio .work{display:block}#studio canvas{max-width: min(100%,35dvh);margin:auto}#studio{padding:16px}}
+@media(max-width:620px){#studio .work{display:block}#studio canvas{max-width: min(100%,35dvh);margin:auto}#studio canvas[width="1500"]{max-width:100%}#studio{padding:16px}}
 </style>
 <dialog id="studio" aria-labelledby="studioHeading">
 <h2 id="studioHeading">Adjust photo</h2>
@@ -1700,8 +1716,8 @@ function startAdmin(){
 <label>Brightness <output id="brightOut"></output><input id="bright" type="range" min="40" max="160" value="100"></label>
 <label>Contrast <output id="contrastOut"></output><input id="contrast" type="range" min="40" max="160" value="100"></label>
 <button id="resetPhoto">Reset</button></fieldset></div>
-<p>Upload makes this image public on GitHub immediately. The site uses it after Save &amp; Publish. Only upload photos you have permission to share.</p>
-<p id="studioStatus" role="status"></p><footer><button id="cancelPhoto">Cancel</button><button id="commitPhoto">Upload to GitHub</button></footer>
+<p>Upload makes this image public immediately. The site uses it after Save &amp; Publish. Only upload photos you have permission to share.</p>
+<p id="studioStatus" role="status"></p><footer><button id="cancelPhoto">Cancel</button><button id="commitPhoto">Upload</button></footer>
 </dialog>
 <script>
 (()=>{
@@ -1729,15 +1745,17 @@ function startAdmin(){
  $('cancelPhoto').onclick=()=>dialog.close();
  dialog.oncancel=e=>{if(busy)e.preventDefault()};
  dialog.onclose=()=>{session++;if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;image=drag=apply=null};
- window.editImage=async(input,type,fn)=>{
+ window.editImage=async(input,type,fn,banner=false)=>{
  const file=input?.files?.[0];if(input?.files){input.value='';if(!file)return}
  if(file&&(!/^image\/(jpeg|png|webp)$/i.test(file.type)||file.size>20000000)){showToast('Choose JPEG, PNG or WebP under 20 MB.');return}
  const id=++session;kind=type;apply=fn;image=null;canvas.width=kind==='usthad'||kind==='logo'?800:1200;canvas.height=canvas.width===800?800:900;
+ if(banner){canvas.width=1500;canvas.height=500}
+ $('studioHeading').textContent=kind==='highlight'?(banner?'Full banner · 3:1':'Image + text · 4:3'):'Adjust photo';
  canvas.className=canvas.width===800?'circle':'';dialog.showModal();status.textContent='Loading photo…';$('knobs').disabled=$('commitPhoto').disabled=true;
  const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';
  img.src=file?(sourceURL=URL.createObjectURL(file)):input;
  try{await img.decode();if(session!==id)return;image=img;reset();status.textContent='';$('knobs').disabled=$('commitPhoto').disabled=false}
- catch{if(session===id)status.textContent='Cannot edit this image directly. Download it and select Upload Photo.'}
+ catch{if(session===id)status.textContent='Cannot edit this image directly. Download it and select Upload.'}
  };
  $('commitPhoto').onclick=async()=>{
  if(!image||busy)return;
@@ -1749,7 +1767,7 @@ function startAdmin(){
  const response=await fetch('/api/upload',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({kind,image:data}),signal:AbortSignal.timeout(35000)});
  const result=await response.json().catch(()=>({}));
  if(!response.ok||!result.url)throw Error(result.error||'Upload unavailable. Check the admin Vercel function.');
- apply(result.url);dialog.close();showToast('Uploaded to GitHub. Click Save & Publish to update the site.');
+ apply(result.url);dialog.close();showToast('Uploaded. Click Save & Publish to update the site.');
  }catch(error){status.textContent=error.message||'Upload failed. Try again.'}
  finally{busy=false;$('knobs').disabled=$('commitPhoto').disabled=$('cancelPhoto').disabled=false}
  };
