@@ -168,7 +168,26 @@
 .hcard label:not(.hfile){display:block;margin-top:8px}.hcard input[type=text]{display:block;width:100%;padding:9px;margin-top:4px;background:rgb(var(--c-ivory));border:1px solid rgb(var(--c-border));border-radius:6px}
 .hcard .hint{font-size:12px;color:rgb(var(--c-muted));margin-bottom:10px}
 @media(max-width:500px){.hcard{padding:10px}.hprev b{font-size:17px}.hprev{gap:8px}.hrow button{padding:7px}}
-</style></head>
+</style><style>
+
+/* Modern motion and focus treatment */
+@keyframes darsPageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes darsItemIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgb(var(--c-gold-dark));outline-offset:3px}
+button,a{ -webkit-tap-highlight-color:transparent; }
+button{transition:background-color .22s,color .22s,border-color .22s,box-shadow .22s,transform .22s}
+button:active:not(:disabled){filter:brightness(.96)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.custom-theme-panel{padding:18px;border:1px solid rgb(var(--c-border));border-radius:13px;background:rgb(var(--c-ivory));margin-top:16px}
+.custom-theme-top,.custom-theme-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.custom-kicker{font-size:10px;text-transform:uppercase;letter-spacing:.15em;font-weight:700;color:rgb(var(--c-gold-dark))}.custom-theme-top h3{font:600 26px/1.2 "Cormorant Garamond",Georgia,serif;color:rgb(var(--c-deep));margin:3px 0}.custom-theme-top p,.custom-theme-bottom span{font-size:12px;color:rgb(var(--c-muted));line-height:1.6}.custom-theme-top button,.custom-theme-bottom button{border-radius:7px;padding:9px 12px;border:1px solid rgb(var(--c-border));font-size:12px;color:rgb(var(--c-deep));background:rgb(var(--c-parchment))}.custom-theme-top button[aria-pressed=true]{background:rgb(var(--c-deep));color:rgb(var(--c-ivory));border-color:rgb(var(--c-deep))}
+.custom-colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.custom-colors label{display:grid;gap:4px;font-size:13px;font-weight:600;min-width:0}.custom-colors label span{font-size:11px;font-weight:400;color:rgb(var(--c-muted))}.custom-colors input[type=color]{width:100%;height:42px;border:1px solid rgb(var(--c-border));border-radius:7px;cursor:pointer;background:rgb(var(--c-parchment));padding:4px}
+.custom-preview{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;overflow:hidden;border:1px solid rgb(var(--preview-border,219 212 197));margin-bottom:14px}.custom-preview>div{min-width:0;display:flex;flex-direction:column;gap:7px;padding:18px}.custom-preview-dark{background:rgb(var(--preview-deep,12 45 54));color:rgb(var(--preview-ivory,247 250 250))}.custom-preview-dark small{font-size:9px;letter-spacing:.13em;color:rgb(var(--preview-gold-light,232 198 136))}.custom-preview-dark strong{font:600 24px/1.15 Georgia,serif}.custom-preview-dark span{font-size:10px;background:rgb(var(--preview-gold-light,232 198 136));color:rgb(var(--preview-deep,12 45 54));padding:8px;border-radius:5px;align-self:flex-start}.custom-preview-light{background:rgb(var(--preview-ivory,247 250 250));color:rgb(var(--preview-deep,12 45 54))}.custom-preview-light b{font:600 20px Georgia,serif}.custom-preview-light p,.custom-preview-light i{font-size:12px}.custom-preview-light i{color:rgb(var(--preview-gold-dark,140 99 35));font-weight:600}
+.admin-panel.panel-enter{animation:darsPageIn .38s both}.tab-btn.active{box-shadow:inset 3px 0 rgb(var(--c-gold));transition:background .2s,color .2s,border-color .2s}.theme-swatch-card:hover{transform:translateY(-2px)}
+@media(max-width:480px){.custom-colors{grid-template-columns:1fr}.custom-preview{grid-template-columns:1fr}.custom-theme-panel{padding:14px}}
+
+</style>
+<style>[data-theme=custom] button[class~="bg-gold"]{background:rgb(var(--c-gold-dark));color:rgb(var(--c-ivory))}[data-theme=custom] button[class*="hover:bg-gold"]:hover{background:rgb(var(--c-gold-dark));color:rgb(var(--c-ivory))}</style></head>
 <body class="bg-ivory text-ink font-sans antialiased min-h-screen flex flex-col">
 
     <!-- =========================================================
@@ -284,6 +303,7 @@
                                 <option value="burgundy-gold">Imperial Burgundy &amp; Gold</option>
                                 <option value="obsidian-bronze">Obsidian &amp; Warm Bronze</option>
                                 <option value="teal-gold">Deep Teal &amp; Sand Gold</option>
+                                <option value="custom">Custom palette</option>
                             </select>
                         </div>
                         <div id="theme-swatch-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -332,6 +352,16 @@
                                 <span class="block text-[11px] font-semibold text-ink leading-tight">Deep Teal</span>
                                 <span class="block text-[9px] text-muted">Oceanic Gold</span>
                             </button>
+                        </div>
+                        <div class="custom-theme-panel" id="custom-theme-panel">
+                            <div class="custom-theme-top"><div><span class="custom-kicker">Design your own</span><h3>Custom palette</h3><p>Pick a primary, accent and page background. Supporting shades adapt for readability.</p></div><button type="button" id="custom-theme-select" onclick="selectAdminTheme('custom')">Use custom</button></div>
+                            <div class="custom-colors">
+                                <label>Primary colour <span>Headers and buttons</span><input id="custom-primary" type="color" value="#0c2d36" oninput="changeCustomTheme()"></label>
+                                <label>Accent colour <span>Highlights and details</span><input id="custom-accent" type="color" value="#ba8a3e" oninput="changeCustomTheme()"></label>
+                                <label>Page background <span>Light reading surface</span><input id="custom-surface" type="color" value="#f7fafa" oninput="changeCustomTheme()"></label>
+                            </div>
+                            <div class="custom-preview" aria-label="Custom theme preview"><div class="custom-preview-dark"><small>MARKAZUL ULAMA DARS</small><strong>Knowledge &amp; Adab</strong><span>Discover our institution</span></div><div class="custom-preview-light"><b>About our Dars</b><p>A place for learning and reflection.</p><i>Explore programmes →</i></div></div>
+                            <div class="custom-theme-bottom"><span>Use Save &amp; Publish to apply to the public website.</span><button type="button" onclick="resetCustomTheme()">Reset custom colours</button></div>
                         </div>
                     </div>
 
@@ -680,6 +710,7 @@
             return {
                 schemaVersion: 3,
                 theme: 'sapphire-gold',
+                customTheme: {primary:'#0c2d36', accent:'#ba8a3e', surface:'#f7fafa'},
                 
                 publicSiteUrl: 'https://hadraiya.vercel.app/',
                 brandName: 'Markazul Ulama Dars',
@@ -773,6 +804,7 @@
             const defaults = getDefaultSiteData();
             if (!raw || typeof raw !== 'object') return defaults;
             const merged = Object.assign({}, defaults, raw);
+            merged.customTheme=Object.fromEntries(Object.entries(defaults.customTheme).map(([key,value])=>[key,typeof raw.customTheme?.[key]==='string'&&/^#[0-9a-f]{6}$/i.test(raw.customTheme[key])?raw.customTheme[key]:value]));
             merged.contact = Object.assign({}, defaults.contact, raw.contact || {});
             merged.studentPortal = Object.assign({}, defaults.studentPortal, raw.studentPortal || {});
             merged.studentPortal.notices = Array.isArray(merged.studentPortal.notices) ? merged.studentPortal.notices : defaults.studentPortal.notices;
@@ -822,17 +854,56 @@
             }
         } catch (e) { /* ignore */ }
 
+
+        // Custom theme colours: validate inputs and derive accessible companion tones.
+        function customPalette(raw) {
+            const defaults={primary:'#0c2d36', accent:'#ba8a3e', surface:'#f7fafa'};
+            const rgb=(key)=>{const v=raw?.[key];const hex=typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:defaults[key];return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));};
+            const mix=(a,b,n)=>a.map((v,i)=>Math.round(v*(1-n)+b[i]*n));
+            const lum=a=>a.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+            const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+            const black=[0,0,0], white=[255,255,255];
+            let deep=rgb('primary'), ivory=rgb('surface'), gold=rgb('accent');
+            for(let i=0;i<30&&lum(ivory)<.83;i++) ivory=mix(ivory,white,.16);
+            for(let i=0;i<30&&contrast(deep,ivory)<8;i++) deep=mix(deep,black,.14);
+            let dark=gold.slice(), light=gold.slice(), muted=mix(deep,ivory,.34), soft=mix(deep,ivory,.12);
+            for(let i=0;i<30&&contrast(dark,ivory)<4.8;i++) dark=mix(dark,black,.13);
+            for(let i=0;i<30&&contrast(light,deep)<5;i++) light=mix(light,white,.14);
+            for(let i=0;i<30&&contrast(muted,ivory)<4.8;i++) muted=mix(muted,black,.12);
+            return {'ivory':ivory,'parchment':mix(ivory,deep,.055),'border':mix(ivory,deep,.19),'deep':deep,'deep-soft':soft,'ink':mix(deep,black,.15),'muted':muted,'gold':gold,'gold-light':light,'gold-dark':dark};
+        }
+        function applyCustomPalette(chosen, raw) {
+            const root=document.documentElement;
+            for(const [key,value] of Object.entries(customPalette(raw))) {
+                if(chosen==='custom') root.style.setProperty('--c-'+key,value.join(' '));
+                else root.style.removeProperty('--c-'+key);
+            }
+        }
         function applyTheme(themeKey) {
-            const valid = ['sapphire-gold', 'emerald-gold', 'burgundy-gold', 'obsidian-bronze', 'teal-gold'];
+            const valid = ['sapphire-gold', 'emerald-gold', 'burgundy-gold', 'obsidian-bronze', 'teal-gold', 'custom'];
             const chosen = valid.includes(themeKey) ? themeKey : 'sapphire-gold';
             document.documentElement.setAttribute('data-theme', chosen);
+            applyCustomPalette(chosen, adminDraft.customTheme);
             document.querySelectorAll('[data-theme-card]').forEach(card => {
                 card.classList.toggle('active', card.dataset.themeCard === chosen);
             });
             const sel = document.getElementById('ed-theme');
             if (sel && sel.value !== chosen) sel.value = chosen;
+            syncCustomControls(chosen);
         }
 
+        function syncCustomControls(chosen) {
+            const values=adminDraft.customTheme||getDefaultSiteData().customTheme;
+            for(const key of ['primary','accent','surface']){const el=document.getElementById('custom-'+key);if(el)el.value=values[key];}
+            const preview=document.querySelector('.custom-preview');
+            if(preview)for(const [key,value] of Object.entries(customPalette(values)))preview.style.setProperty('--preview-'+key,value.join(' '));
+            const button=document.getElementById('custom-theme-select');if(button){button.textContent=chosen==='custom'?'Custom selected':'Use custom';button.setAttribute('aria-pressed',String(chosen==='custom'));}
+        }
+        function changeCustomTheme() {
+            adminDraft.customTheme=Object.fromEntries(['primary','accent','surface'].map(k=>[k,document.getElementById('custom-'+k).value]));
+            selectAdminTheme('custom');
+        }
+        function resetCustomTheme(){adminDraft.customTheme=getDefaultSiteData().customTheme;selectAdminTheme('custom');}
         function selectAdminTheme(themeKey) {
             adminDraft.theme = themeKey;
             applyTheme(themeKey);
@@ -905,8 +976,8 @@ function showAccounts(snapshot){
 }
 function switchAdminTab(tabId) {
             document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
-            const panel = document.getElementById('tab-' + tabId);if(panel){void panel.offsetWidth;requestAnimationFrame(()=>{if(innerWidth<1024)panel.scrollIntoView({block:'start'});else window.scrollTo(0,0)})}
-            if (panel) panel.classList.remove('hidden');
+            const panel = document.getElementById('tab-' + tabId);
+            if(panel){panel.classList.remove('hidden','panel-enter');void panel.offsetWidth;panel.classList.add('panel-enter');requestAnimationFrame(()=>{if(innerWidth<1024)panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else window.scrollTo(0,0)})}
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === tabId);
             });
