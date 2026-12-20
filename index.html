@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-auth-pending lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -194,13 +194,27 @@ button:active:not(:disabled){filter:brightness(.96)}
 @media(max-width:1023px){#admin-workspace{padding:12px;gap:12px}#campusSide{position:sticky;top:0;z-index:39;padding:8px}#campusNav{display:none;max-height:72dvh;overflow-y:auto;padding:8px 3px}#campusSide.menu-open #campusNav{display:grid}.campus-menu-bar{display:flex;align-items:center;gap:14px;justify-content:space-between}.campus-menu-bar button{background:rgb(var(--c-deep));color:rgb(var(--c-ivory));border-radius:8px;padding:11px 14px;font:600 13px system-ui}.campus-menu-bar strong{font:600 13px system-ui;flex:1;text-align:right}.campus-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.campus-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#admin-dashboard>header{position:relative}#admin-workspace>main{padding:16px}}
 @media(max-width:480px){.campus-stats button,.campus-actions button{padding:13px;gap:5px}.campus-welcome{padding:19px}.roster-filters{grid-template-columns:1fr;gap:2px}.campus-section-head{align-items:center}.roster-summary{gap:5px}.roster-state{margin-left:0}.roster-summary::after{margin-left:auto}.roster-box{padding:12px}}
 @media(prefers-reduced-motion:reduce){.campus-stats button,.campus-actions button,.campus-nav{transition:none}.campus-stats button:hover,.campus-actions button:hover{transform:none}}
-</style></head>
+</style><style>
+ html[data-auth-pending] #admin-login-screen,html[data-auth-pending] #admin-dashboard,html:not([data-auth-pending]) #authWait{display:none!important}
+ #authWait{margin:clamp(36px,10vh,110px) auto;padding:24px;width:min(92%,690px);color:rgb(var(--c-deep));font:500 14px/1.5 system-ui}
+ #authWait .waitline{height:8px;border-radius:8px;background:rgb(var(--c-border)/.55);margin:16px 0;overflow:hidden}
+ #authWait .waitline::before{content:"";display:block;height:100%;width:35%;background:rgb(var(--c-gold));border-radius:8px;animation:authMove 1.5s ease-in-out infinite alternate}
+ @keyframes authMove{to{transform:translateX(186%)}}@media(prefers-reduced-motion:reduce){#authWait .waitline::before{animation:none}}
+ #authWait button{padding:10px 16px;border-radius:8px;background:rgb(var(--c-deep));color:rgb(var(--c-ivory));margin-top:10px}
+ </style></head>
 <body class="bg-ivory text-ink font-sans antialiased min-h-screen flex flex-col">
 
     <!-- =========================================================
          ADMIN LOGIN GATE
          ========================================================= -->
-    <div id="admin-login-screen" class="flex-1 flex items-center justify-center p-5 bg-parchment/60">
+    <div id="authWait" role="status" aria-live="polite"><span id="authWaitLabel">Loading workspace…</span><div class="waitline" aria-hidden="true"></div><button hidden type="button" id="authRetry" onclick="location.reload()">Retry</button></div>
+<script>
+function finishAuthCheck(){document.documentElement.removeAttribute('data-auth-pending');clearTimeout(window.authWaitTimer)}
+function connectionDelayed(){if(document.documentElement.hasAttribute('data-auth-pending')){document.getElementById('authWaitLabel').textContent='Still connecting. Check your internet connection and retry.';document.getElementById('authRetry').hidden=false}}
+try{const tab=sessionStorage.getItem('mud-admin-tab');const label={studentmanage:'Students & accounts',exams:'Exam results',requests:'Student requests',admissions:'Admissions',inquiries:'Inquiries',overview:'Overview',student:'Notices & study materials',updates:'Highlights & updates',gallery:'Gallery',general:'Home & theme',usthad:'Usthad profile'}[tab];if(typeof label==='string')document.getElementById('authWaitLabel').textContent=label+'…'}catch{}
+window.authWaitTimer=setTimeout(connectionDelayed,12000);
+</script>
+<div id="admin-login-screen" class="flex-1 flex items-center justify-center p-5 bg-parchment/60">
         <div class="w-full max-w-md rounded-2xl border border-borderline bg-ivory p-8 shadow-xl space-y-6">
             <div class="text-center space-y-1.5">
                 <img src="https://raw.githubusercontent.com/BUSA2023/Hadraiya/refs/heads/main/file_000000007cc08211be292d575072aa54.png" alt="Markazul Ulama Dars Logo" class="w-14 h-14 mx-auto mb-2 object-contain rounded-full border border-gold/40 bg-parchment p-1" onerror="this.style.display='none'" />
@@ -211,7 +225,7 @@ button:active:not(:disabled){filter:brightness(.96)}
 
             <form onsubmit="handleAdminLogin(event)" class="space-y-4">
 <button id="googleLogin" type="submit" class="w-full py-3 rounded-md bg-deep text-ivory text-sm font-medium hover:bg-gold transition-colors cursor-pointer">Sign in with Google</button>
-<p class="text-xs text-muted text-center">Only approved Google accounts can open this portal.</p>
+<button type="button" id="retryAdminSession" hidden class="w-full py-2.5 rounded-md border border-borderline text-sm cursor-pointer">Retry existing session</button><p class="text-xs text-muted text-center">Only approved Google accounts can open this portal.</p>
 <p id="login-error" role="alert" class="text-xs text-red-700"></p></form>
 
             <div class="pt-4 border-t border-borderline text-center">
@@ -247,7 +261,7 @@ button:active:not(:disabled){filter:brightness(.96)}
                     <button type="button" id="sitePublishButton" onclick="saveAdminChanges()" class="px-4 py-2 rounded-md bg-gold text-ivory text-[11px] uppercase tracking-[0.16em] font-medium hover:bg-gold-dark transition-colors cursor-pointer">
                         Save &amp; Publish
                     </button>
-                    <button type="button" onclick="logoutAdmin()" class="px-3 py-2 rounded-md border border-ivory/15 text-[11px] uppercase tracking-[0.14em] text-ivory/70 hover:text-ivory cursor-pointer">
+                    <button type="button" id="verifyAdminIdentity" hidden class="px-3 py-2 rounded-md border border-gold/50 text-[11px] text-gold-light cursor-pointer">Verify Google account</button><button type="button" onclick="logoutAdmin()" class="px-3 py-2 rounded-md border border-ivory/15 text-[11px] uppercase tracking-[0.14em] text-ivory/70 hover:text-ivory cursor-pointer">
                         Sign out
                     </button>
                 </div>
@@ -943,27 +957,36 @@ button:active:not(:disabled){filter:brightness(.96)}
         };
 
         const OWNER='markazululamahadramiyya@gmail.com';
+let adminRestoreTarget=null,adminLoginBusy=false,adminRestoring=false,adminSigningOut=false,adminSessionUID=null;
+function adminLoginError(e){const errors={'auth/popup-closed-by-user':'Sign-in cancelled. Choose your approved Google account to continue.','auth/popup-blocked':'Allow pop-ups for this site and try again.','auth/unauthorized-domain':'Add this domain in Firebase Authentication settings.','auth/operation-not-allowed':'Enable the Google provider in Firebase Authentication.','access-denied':'This Google account has no admin access. Choose another account or contact the owner.','permission-denied':'Access denied. Check the approved account and Firestore rules.'};el('login-error').textContent=errors[e.code]||'Could not verify your session. Check your connection and try again.'}
+function openAdminWorkspace(account){
+ el('retryAdminSession').hidden=true;isUnlocked=true;adminSessionUID=account.uid||null;window.studentAccountOwner=account.owner;el('rosterImport').hidden=!account.owner;el('rosterTools').hidden=!account.owner;el('addStudentForm').hidden=!account.owner;el('accessTab').hidden=!account.owner;
+ el('verifyAdminIdentity').hidden=!account.owner||!account.needsVerification;
+ el('admin-login-screen').classList.add('hidden');el('admin-dashboard').classList.remove('hidden');el('login-error').textContent='';populateAdminFields();
+ let tab='overview';try{tab=sessionStorage.getItem('mud-admin-tab')||'overview'}catch{}if(!document.getElementById('tab-'+tab)||(!account.owner&&tab==='access'))tab='overview';switchAdminTab(tab);
+}
 async function handleAdminLogin(event){
- event.preventDefault();
+ event.preventDefault();if(adminLoginBusy||adminRestoring||adminSigningOut)return;adminLoginBusy=true;
  const button=el('googleLogin');button.disabled=true;button.textContent='Signing in…';el('login-error').textContent='';
- try{
-  const account=await service().login();
-  isUnlocked=true;window.studentAccountOwner=account.owner;el('rosterImport').hidden=!account.owner;el('rosterTools').hidden=!account.owner;el('addStudentForm').hidden=!account.owner;el('accessTab').hidden=!account.owner;
-  el('admin-login-screen').classList.add('hidden');el('admin-dashboard').classList.remove('hidden');populateAdminFields();switchAdminTab('overview');
- }catch(e){
-  const errors={'auth/popup-closed-by-user':'Sign-in cancelled. Choose your approved Google account to continue.',
-   'auth/popup-blocked':'Allow pop-ups for this site and try again.',
-   'auth/unauthorized-domain':'Add this domain in Firebase Authentication settings.',
-   'auth/operation-not-allowed':'Enable the Google provider in Firebase Authentication.',
-   'access-denied':'This Google account has no admin access. Choose another account or contact the owner.',
-   'permission-denied':'Access denied. Check the approved account and Firestore rules.'};
-  el('login-error').textContent=errors[e.code]||'Could not sign in. Check your connection and Firebase setup.';
- }finally{button.disabled=false;button.textContent='Sign in with Google'}
+ try{openAdminWorkspace(await service().login())}
+ catch(e){adminLoginError(e)}
+ finally{adminLoginBusy=false;button.disabled=false;button.textContent='Sign in with Google'}
 }
+window.restoreAdminSession=async uid=>{
+ if(adminLoginBusy||adminSigningOut)return;if(adminRestoring){if(uid&&uid!==adminRestoreTarget)location.reload();return}adminRestoreTarget=uid;
+ if(isUnlocked&&adminSessionUID!==uid){isUnlocked=false;el('admin-dashboard').classList.add('hidden');location.reload();return}
+ if(!uid){finishAuthCheck();return}if(isUnlocked)return;
+ adminRestoring=true;const button=el('googleLogin');button.disabled=true;button.textContent='Restoring session…';
+ try{const account=await service().restoreAdmin();if(account.uid===uid&&service().currentAdminUid()===uid)openAdminWorkspace(account);else location.reload()}
+ catch(e){adminLoginError(e);el('retryAdminSession').hidden=!service().currentAdminUid()}
+ finally{finishAuthCheck();adminRestoring=false;button.disabled=false;button.textContent='Sign in with Google'}
+};
 async function logoutAdmin(){
- isUnlocked=false;el('admin-dashboard').classList.add('hidden');
- try{await window.portalAPI?.logout()}finally{location.reload()}
+ if(adminSigningOut)return;adminSigningOut=true;isUnlocked=false;el('admin-dashboard').classList.add('hidden');
+ try{await service().logout();try{sessionStorage.removeItem('mud-admin-tab')}catch{}location.reload()}
+ catch(e){el('admin-login-screen').classList.remove('hidden');el('login-error').textContent='Could not sign out. Retry or clear site data before leaving a shared device.';adminSigningOut=false}
 }
+document.addEventListener('DOMContentLoaded',()=>{el('retryAdminSession').onclick=()=>{const uid=service().currentAdminUid();if(uid)window.restoreAdminSession(uid)};el('verifyAdminIdentity').onclick=async()=>{const b=el('verifyAdminIdentity');b.disabled=true;try{await service().verifyOwner();b.hidden=true;window.showToast?.('Google account verified. You can now manage student accounts.')}catch(e){window.showToast?.(e.message||'Google verification failed. Retry.')}finally{b.disabled=false}}});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 function showAccounts(snapshot){
  const list=el('adminList');list.replaceChildren();
@@ -986,7 +1009,7 @@ function switchAdminTab(tabId) {
  if(tabId==='studentmanage')reloadRoster();if(tabId==='requests')reloadRequests();if(tabId==='overview')loadOverview();
  panel.classList.remove('hidden','panel-enter');void panel.offsetWidth;panel.classList.add('panel-enter');
  document.querySelectorAll('.campus-nav').forEach(btn=>{btn.classList.toggle('active',btn===tab);if(btn===tab)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')});
- el('mobileSection').textContent=tab.querySelector('span:nth-child(2)').textContent;
+ el('mobileSection').textContent=tab.querySelector('span:nth-child(2)').textContent;try{sessionStorage.setItem('mud-admin-tab',tabId)}catch{}
  el('sitePublishButton').hidden=!siteTabs.has(tabId);setCampusMenu(false);if(el('navSearch').value){el('navSearch').value='';el('navSearch').dispatchEvent(new Event('input'))}
  window.scrollTo({top:0,behavior:'instant'});
 }
@@ -1627,7 +1650,7 @@ rec.onsubmit=e=>{e.preventDefault();if(!loaded||loaded!==fields.uid.value)return
 </script>
 <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, inMemoryPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, browserLocalPersistence, setPersistence, onAuthStateChanged, reauthenticateWithPopup } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, getDocFromServer, getDocsFromServer, serverTimestamp, updateDoc, doc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, runTransaction, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const MY_FIREBASE_CONFIG = {
@@ -1656,11 +1679,36 @@ rec.onsubmit=e=>{e.preventDefault();if(!loaded||loaded!==fields.uid.value)return
 
 
 const auth=getAuth(app);
-await setPersistence(auth,inMemoryPersistence);
+await setPersistence(auth,browserLocalPersistence);
 const ref=(group,id)=>doc(db,group,id);
-const logout=()=>signOut(auth);
+let activeAdminUID=null,adminSubscriptions=[];
+function stopAdmin(){for(const stop of adminSubscriptions.splice(0))try{stop()}catch{}activeAdminUID=null}
+function watchAdmin(...args){const stop=onSnapshot(...args);adminSubscriptions.push(stop);return stop}
+const logout=async()=>{stopAdmin();await signOut(auth)};
+const provider=()=>{const google=new GoogleAuthProvider();google.setCustomParameters({prompt:'select_account'});return google};
+function ownerNeedsVerification(token){const authTime=Number(token.claims.auth_time);return !Number.isFinite(authTime)||Date.now()/1000-authTime>=11*3600+55*60}
+async function authorizeAdmin(user){
+ if(!user)throw Object.assign(Error('Sign in again.'),{code:'access-denied'});
+ const token=await user.getIdTokenResult(true);
+ const email=(token.claims.email||'').toLowerCase();
+ const deny=()=>{throw Object.assign(Error('Access denied'),{code:'access-denied'})};
+ if(token.signInProvider!=='google.com'||token.claims.email_verified!==true||!email||email.includes('/'))deny();
+ const owner=email===OWNER,role=ref('darsGoogleAdmins',email);
+ if(!owner){const snap=await getDocFromServer(role);if(snap.data()?.active!==true)deny()}
+ if(auth.currentUser?.uid!==user.uid)throw Error('Session changed. Try again.');
+ if(activeAdminUID!==user.uid){
+  stopAdmin();activeAdminUID=user.uid;
+  if(owner)watchAdmin(collection(db,'darsGoogleAdmins'),showAccounts,()=>{el('accessMsg').textContent='Cannot load accounts. Check Firestore rules.'});
+  else watchAdmin(role,s=>{if(!s.metadata.fromCache&&s.data()?.active!==true)logoutAdmin()},e=>{if(e.code==='permission-denied')logoutAdmin();else setBadge('Connection unavailable')});
+  startAdmin();
+ }
+ return {owner,uid:user.uid,needsVerification:owner&&ownerNeedsVerification(token)};
+}
+async function authorizeOrDeny(user){
+ try{return await authorizeAdmin(user)}catch(e){if(e.code==='access-denied'||e.code==='permission-denied'||e.code==='auth/user-disabled'||e.code==='auth/user-token-expired'||e.code==='auth/invalid-user-token'){await logout()}throw e}
+}
 
-window.portalAPI={logout,uploadToken:()=>auth.currentUser.getIdToken(),
+window.portalAPI={logout,currentAdminUid:()=>auth.currentUser?.uid||null,uploadToken:()=>auth.currentUser.getIdToken(),
  read:async id=>(await getDocFromServer(ref('darsStudents',id))).data(),
  publish:(id,data)=>setDoc(ref('darsStudents',id),{...data,updatedAt:serverTimestamp()},{merge:true}),
  async listStudents(){return (await getDocsFromServer(collection(db,'darsStudents'))).docs.map(d=>({...d.data(),uid:d.id}))},
@@ -1702,7 +1750,7 @@ window.portalAPI={logout,uploadToken:()=>auth.currentUser.getIdToken(),
    if(pr){if(!p&&!profileData)throw Error('Student profile missing.');tx.set(pr,{...(profileData||{}),student:student||old.student,reg,updatedAt:serverTimestamp()},{merge:true})}
   });
  },
- async manageStudent(data){const token=await auth.currentUser.getIdToken();const r=await fetch('/api/student-account',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Account API unavailable. Deploy /api/student-account and configure the server credential.');return j},
+ async manageStudent(data){const user=auth.currentUser;if(!user)throw Error('Sign in as owner.');const result=await user.getIdTokenResult();if(ownerNeedsVerification(result)){el('verifyAdminIdentity').hidden=false;throw Error('Verify your Google account using the top-bar button, then retry this action.')}const token=result.token;const r=await fetch('/api/student-account',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Account API unavailable. Deploy /api/student-account and configure the server credential.');return j},
  saveProfile:(uid,data)=>setDoc(ref('darsStudents',uid),{...data,updatedAt:serverTimestamp()},{merge:true}),
  async publishExam(draft){const batch=writeBatch(db);for(const g of draft.groups)batch.set(doc(db,'darsStudents',g.uid,'exams',draft.examId),{exam:draft.exam,date:draft.date,rows:g.rows,updatedAt:serverTimestamp()});await batch.commit()},
  async listRequests(){return (await getDocsFromServer(collection(db,'darsStudentRequests'))).docs.map(d=>({...d.data(),id:d.id}))},
@@ -1710,35 +1758,20 @@ window.portalAPI={logout,uploadToken:()=>auth.currentUser.getIdToken(),
  status:(id,status)=>updateDoc(ref('darsAdmissions',id),{status}),
  grant:email=>setDoc(ref('darsGoogleAdmins',email),{active:true,addedAt:serverTimestamp()}),
  remove:email=>deleteDoc(ref('darsGoogleAdmins',email)),
- async login(){
- const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
- const {user}=await signInWithPopup(auth,provider);
- try{
-  const token=await user.getIdTokenResult();
-  const email=(token.claims.email||'').toLowerCase();
-  const deny=()=>{throw Object.assign(new Error('Access denied'),{code:'access-denied'})};
-  if(token.signInProvider!=='google.com'||token.claims.email_verified!==true||!email||email.includes('/'))deny();
-  const owner=email===OWNER;
-  const role=ref('darsGoogleAdmins',email);
-  const snap=await getDocFromServer(role);
-  if(!owner&&snap.data()?.active!==true)deny();
-  if(owner){
-   onSnapshot(collection(db,'darsGoogleAdmins'),showAccounts,()=>{el('accessMsg').textContent='Cannot load accounts. Check Firestore rules.'});
-  }else{
-   onSnapshot(role,s=>{if(!s.metadata.fromCache&&s.data()?.active!==true)logoutAdmin()},()=>logoutAdmin());
-  }
-  startAdmin();return {owner};
- }catch(error){await logout();throw error}
- }};
+ async login(){const {user}=await signInWithPopup(auth,provider());return authorizeOrDeny(user)},
+ async restoreAdmin(){return authorizeOrDeny(auth.currentUser)},
+ async verifyOwner(){const user=auth.currentUser;if(!user||(user.email||'').toLowerCase()!==OWNER)throw Error('Only the owner may verify this account.');const result=await reauthenticateWithPopup(user,provider());if(result.user.uid!==user.uid)throw Error('Use the original owner account.');await user.getIdTokenResult(true)}
+ };
+onAuthStateChanged(auth,user=>{if(!user||activeAdminUID&&activeAdminUID!==user.uid)stopAdmin();window.restoreAdminSession?.(user?.uid||null)});
 function startAdmin(){
- onSnapshot(collection(db,'darsAdmissions'),snap=>{
+ watchAdmin(collection(db,'darsAdmissions'),snap=>{
  const list=snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.createdAt?.seconds-a.createdAt?.seconds);
  window.receiveApplications(list);
  },()=>document.getElementById('inboxMsg').textContent='Unable to load admissions. Check Firestore permissions.');
                 setBadge('Cloud Synced');
 
                 const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'siteConfig', 'main');
-                onSnapshot(
+                watchAdmin(
                     configRef,
                     (snapshot) => {
                         try {
@@ -1760,7 +1793,7 @@ function startAdmin(){
                 );
 
                 const inquiriesCol = collection(db, 'artifacts', appId, 'public', 'data', 'inquiries');
-                onSnapshot(
+                watchAdmin(
                     inquiriesCol,
                     (snapshot) => {
                         const list = [];
@@ -1774,7 +1807,7 @@ function startAdmin(){
                 );
             }
             } catch (err) {
-                console.warn('Firebase init fallback (local mode):', err);
+                connectionDelayed();console.warn('Firebase init fallback (local mode):', err);
                 setBadge('Local Mode');
             }
         }
