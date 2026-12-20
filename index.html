@@ -267,7 +267,10 @@ button:active:not(:disabled){filter:brightness(.96)}
                     <span>10. Student Portal</span>
                     <span class="px-1.5 py-0.5 rounded bg-deep/10 text-deep text-[9px] uppercase tracking-wider">Resources</span>
                 </button>
-                <button data-tab="records" onclick="switchAdminTab('records')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-wider">11. Student marks</button>
+                <button type="button" data-tab="studentmanage" onclick="switchAdminTab('studentmanage')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-wider">14. Student accounts & DOB</button>
+<button type="button" data-tab="exams" onclick="switchAdminTab('exams')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-wider">15. Bulk exam results</button>
+<button type="button" data-tab="requests" onclick="switchAdminTab('requests')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-wider">16. Student requests</button>
+<button data-tab="records" onclick="switchAdminTab('records')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-wider">11. Student marks</button>
 <button data-tab="admissions" onclick="switchAdminTab('admissions')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-wider">12. Admissions <span id="newCount" class="text-gold">0</span></button>
 <button hidden id="accessTab" data-tab="access" onclick="switchAdminTab('access')" class="tab-btn w-full text-left px-4 py-2.5 rounded-md border border-borderline text-xs uppercase tracking-wider">13. Admin accounts</button>
 <div class="pt-4 mt-4 border-t border-borderline space-y-2">
@@ -667,7 +670,10 @@ button:active:not(:disabled){filter:brightness(.96)}
                 </div>
 
             <div id="tab-admissions" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Applications</p><h2>Admissions inbox</h2><label>Filter by status<select id="filter"><option>All</option><option>New</option><option>Reviewing</option><option>Accepted</option><option>Declined</option></select></label><output id="inboxMsg"></output><div id="applications"></div></div></div>
-<div id="tab-records" class="admin-panel hidden"><form id="record" class="pbox"><p class="eyebrow">Private records</p><h2>Student marklists</h2>
+<div id="tab-studentmanage" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Private student administration</p><h2>Student accounts &amp; DOB</h2><p>Import the supplied private roster once. Set each student's real DOB and class. The owner can create or reset the login to DDMMYYYY. No shared or invented dates are used. Encourage students to change this predictable initial password.</p><form id="rosterImport"><label>Private roster JSON<input type="file" id="rosterFile" accept=".json,application/json" required></label><button>Import roster</button><output></output></form><button id="loadRoster" class="secondary">Refresh students</button><output id="rosterMsg"></output><label>Find student<input id="rosterSearch" placeholder="Name or register number"></label><div id="rosterList"></div></div></div>
+<div id="tab-exams" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Academic management</p><h2>Upload exam results</h2><p>One Excel workbook for the entire student roster. Enter each student’s actual subject names in the Results sheet, one row per subject. Leave unused subject rows blank. A complete roster is required before publishing. Use a new exam ID for each examination; reuse an ID only to correct that exam.</p><form id="examImport"><div class="pfields"><label>Exam ID<input name="examId" required pattern="[A-Za-z0-9_-]{1,64}" placeholder="2026-annual" autocomplete="off"></label><label>Exam name<input name="examName" maxlength="100" required placeholder="Annual Examination 2026"></label><label>Exam date (optional)<input name="date" type="date"></label></div><label>Excel result file (.xlsx)<input id="examFile" required type="file" accept=".xlsx"></label><button>Validate all students &amp; preview</button><output aria-live="polite"></output></form><div id="examPreview" aria-live="polite"></div><button id="publishExam" disabled>Publish verified results</button><output id="examStatus"></output></div></div>
+<div id="tab-requests" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Private student requests</p><h2>Student request inbox</h2><label>Filter<select id="studentRequestFilter"><option value="all">All requests</option><option value="photo">Photo changes</option><option value="condonation">Condonation</option><option value="problem">Problem reports</option></select></label><button id="refreshRequests" class="secondary">Refresh requests</button><output id="requestMsg"></output><div id="adminRequests"></div></div></div>
+<div id="tab-records" class="admin-panel hidden"><form id="record" class="pbox"><p class="eyebrow">Private records</p><h2>Individual record (legacy)</h2>
 <details><summary>Set up register number login</summary><section>
 <label>Register number for a new student<input id="aliasSource" maxlength="50" placeholder="Example: 0051" autocomplete="off"></label>
 <label>Firebase login alias<input readonly id="aliasResult" placeholder="Enter a register number above" onclick="this.select()"></label>
@@ -943,7 +949,7 @@ async function handleAdminLogin(event){
  const button=el('googleLogin');button.disabled=true;button.textContent='Signing in…';el('login-error').textContent='';
  try{
   const account=await service().login();
-  isUnlocked=true;el('accessTab').hidden=!account.owner;
+  isUnlocked=true;window.studentAccountOwner=account.owner;el('rosterImport').hidden=!account.owner;el('accessTab').hidden=!account.owner;
   el('admin-login-screen').classList.add('hidden');el('admin-dashboard').classList.remove('hidden');populateAdminFields();
  }catch(e){
   const errors={'auth/popup-closed-by-user':'Sign-in cancelled. Choose your approved Google account to continue.',
@@ -977,6 +983,7 @@ function showAccounts(snapshot){
 function switchAdminTab(tabId) {
             document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
             const panel = document.getElementById('tab-' + tabId);
+            if(tabId==='studentmanage')reloadRoster();if(tabId==='requests')reloadRequests();
             if(panel){panel.classList.remove('hidden','panel-enter');void panel.offsetWidth;panel.classList.add('panel-enter');requestAnimationFrame(()=>{if(innerWidth<1024)panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else window.scrollTo(0,0)})}
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === tabId);
@@ -1618,7 +1625,7 @@ rec.onsubmit=e=>{e.preventDefault();if(!loaded||loaded!==fields.uid.value)return
 <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, inMemoryPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, getDocFromServer, serverTimestamp, updateDoc, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, getDocFromServer, getDocsFromServer, serverTimestamp, updateDoc, doc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, runTransaction, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const MY_FIREBASE_CONFIG = {
             apiKey: "AIzaSyD9SgLP6Mj0lmefZy0BU20sZUoNQWf0jJU",
@@ -1652,7 +1659,15 @@ const logout=()=>signOut(auth);
 
 window.portalAPI={logout,uploadToken:()=>auth.currentUser.getIdToken(),
  read:async id=>(await getDocFromServer(ref('darsStudents',id))).data(),
- publish:(id,data)=>setDoc(ref('darsStudents',id),{...data,updatedAt:serverTimestamp()}),
+ publish:(id,data)=>setDoc(ref('darsStudents',id),{...data,updatedAt:serverTimestamp()},{merge:true}),
+ async listStudents(){return (await getDocsFromServer(collection(db,'darsStudents'))).docs.map(d=>({...d.data(),uid:d.id}))},
+ async listRoster(){return (await getDocsFromServer(collection(db,'darsRoster'))).docs.map(d=>({...d.data(),reg:d.id})).sort((a,b)=>a.reg.localeCompare(b.reg))},
+ async importRoster(list){const batch=writeBatch(db);for(const r of list)batch.set(ref('darsRoster',r.reg),{student:r.student},{merge:true});await batch.commit()},
+ async manageStudent(data){const token=await auth.currentUser.getIdToken();const r=await fetch('/api/student-account',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Account API unavailable. Deploy /api/student-account and configure the server credential.');return j},
+ saveProfile:(uid,data)=>setDoc(ref('darsStudents',uid),{...data,updatedAt:serverTimestamp()},{merge:true}),
+ async publishExam(draft){const batch=writeBatch(db);for(const g of draft.groups)batch.set(doc(db,'darsStudents',g.uid,'exams',draft.examId),{exam:draft.exam,date:draft.date,rows:g.rows,updatedAt:serverTimestamp()});await batch.commit()},
+ async listRequests(){return (await getDocsFromServer(collection(db,'darsStudentRequests'))).docs.map(d=>({...d.data(),id:d.id}))},
+ async reviewRequest(id,status,reply){await runTransaction(db,async tx=>{const req=ref('darsStudentRequests',id),snap=await tx.get(req),r=snap.data();if(!r||r.status!=='Pending')throw Error('This request was already reviewed.');if(r.kind==='photo'&&status==='Approved'){const profile=ref('darsStudents',r.uid);const p=await tx.get(profile);if(!p.exists())throw Error('Student profile missing.');if(typeof r.photo!=='string'||!/^data:image\/jpeg;base64,/.test(r.photo)||r.photo.length>100000)throw Error('Invalid photo.');tx.update(profile,{photo:r.photo,photoUpdatedAt:serverTimestamp()})}tx.update(req,{status,reply,reviewedAt:serverTimestamp(),...(r.kind==='photo'?{photo:deleteField()}:{}),...(r.kind==='condonation'?{dob:deleteField()}:{})})})},
  status:(id,status)=>updateDoc(ref('darsAdmissions',id),{status}),
  grant:email=>setDoc(ref('darsGoogleAdmins',email),{active:true,addedAt:serverTimestamp()}),
  remove:email=>deleteDoc(ref('darsGoogleAdmins',email)),
@@ -1843,6 +1858,75 @@ function startAdmin(){
  finally{busy=false;$('knobs').disabled=$('commitPhoto').disabled=$('cancelPhoto').disabled=false}
  };
 })();
+</script>
+<script>
+// Minimal reader for ordinary, unencrypted Excel .xlsx workbooks; no external CDN.
+async function readResultsWorkbook(file){
+ if(!file||!file.name.toLowerCase().endsWith('.xlsx')||file.size>5000000)throw Error('Select an .xlsx file under 5 MB.');
+ const buf=await file.arrayBuffer(),dv=new DataView(buf),bytes=new Uint8Array(buf),decoder=new TextDecoder();
+ let end=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(dv.getUint32(i,true)===0x06054b50){end=i;break}}
+ if(end<0)throw Error('Invalid Excel archive.');const count=dv.getUint16(end+10,true),files=new Map();let at=dv.getUint32(end+16,true);
+ if(count>2000)throw Error('Workbook is too complex.');for(let i=0;i<count;i++){if(dv.getUint32(at,true)!==0x02014b50)throw Error('Invalid workbook directory.');const flags=dv.getUint16(at+8,true),method=dv.getUint16(at+10,true),packed=dv.getUint32(at+20,true),size=dv.getUint32(at+24,true),n=dv.getUint16(at+28,true),extra=dv.getUint16(at+30,true),comment=dv.getUint16(at+32,true),offset=dv.getUint32(at+42,true),name=decoder.decode(bytes.subarray(at+46,at+46+n));files.set(name,{flags,method,packed,size,offset});at+=46+n+extra+comment}
+ async function xml(name){const f=files.get(name);if(!f)throw Error('Missing workbook part: '+name);if(f.flags&1||f.size>10000000||f.packed>5000000)throw Error('Workbook part too large or encrypted.');const o=f.offset;if(dv.getUint32(o,true)!==0x04034b50)throw Error('Invalid workbook entry.');const start=o+30+dv.getUint16(o+26,true)+dv.getUint16(o+28,true);if(start+f.packed>bytes.length)throw Error('Invalid workbook length.');let raw=bytes.subarray(start,start+f.packed);
+ if(f.method===8){if(typeof DecompressionStream==='undefined')throw Error('Use a recent Chrome or Edge to import Excel.');const reader=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();let chunks=[],total=0;while(true){const {value,done}=await reader.read();if(done)break;total+=value.length;if(total>10000000){await reader.cancel();throw Error('Expanded workbook too large.')}chunks.push(value)}raw=new Uint8Array(total);let pos=0;for(const c of chunks){raw.set(c,pos);pos+=c.length}}
+ else if(f.method!==0)throw Error('Unsupported Excel compression.');if(raw.length!==f.size)throw Error('Workbook part size mismatch.');const d=new DOMParser().parseFromString(decoder.decode(raw),'application/xml');if(d.querySelector('parsererror')||d.doctype)throw Error('Invalid Excel XML.');return d}
+ const tags=(node,name)=>Array.from(node.getElementsByTagNameNS('*',name));
+ const workbook=await xml('xl/workbook.xml'),sheet=tags(workbook,'sheet').find(s=>s.getAttribute('name')==='Results');if(!sheet)throw Error('Name the results sheet Results.');const relId=sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sheet.getAttribute('r:id');
+ const rels=await xml('xl/_rels/workbook.xml.rels'),rel=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===relId);const target=rel?.getAttribute('Target');if(!target||rel.getAttribute('TargetMode')==='External')throw Error('Invalid Results sheet link.');const sheetPath=target.startsWith('/')?target.slice(1):'xl/'+target;if(!/^xl\/worksheets\/[A-Za-z0-9_.-]+\.xml$/.test(sheetPath))throw Error('Unexpected Results sheet path.');
+ const shared=files.has('xl/sharedStrings.xml')?tags(await xml('xl/sharedStrings.xml'),'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
+ const rows=tags(await xml(sheetPath),'row');if(rows.length>5000)throw Error('Use at most 5,000 rows per upload.');const values=rows.map((row,i)=>{const a=[];for(const c of tags(row,'c')){const col=c.getAttribute('r')?.match(/^([A-Z]+)\d+$/)?.[1];if(!col)continue;let index=0;for(const x of col)index=index*26+x.charCodeAt(0)-64;index--;if(index>4)continue;if(tags(c,'f').length)throw Error('Use values, not formulas, in Results row '+(i+1)+'.');const v=tags(c,'v')[0]?.textContent??'';a[index]=c.getAttribute('t')==='s'?shared[Number(v)]??'':c.getAttribute('t')==='inlineStr'?tags(c,'t').map(t=>t.textContent).join(''):v}return Array.from({length:5},(_,n)=>String(a[n]??'').trim())});
+ const headers=['Register Number','Student Name','Subject','Marks','Maximum'];if(!values.length||headers.some((h,i)=>values[0][i].toLowerCase()!==h.toLowerCase()))throw Error('Use the exact five column headings from the supplied template.');return values.slice(1);
+}
+function validateExamRows(rows,profiles){
+ const map=new Map(),duplicates=new Set();for(const p of profiles){const reg=String(p.reg||'').toUpperCase();if(map.has(reg))duplicates.add(reg);else map.set(reg,p)}
+ const groups=new Map();for(const [i,row] of rows.entries()){
+ const [register,name,subject,a,b]=row,reg=register.toUpperCase();if(!subject&&!a&&!b)continue;
+ if(!reg||!subject||!a||!b)throw Error('Incomplete subject or marks in Excel row '+(i+2)+'.');if(duplicates.has(reg))throw Error('Duplicate student account: '+reg+'. Resolve first.');const profile=map.get(reg);if(!profile)throw Error('No activated account for '+reg+' (row '+(i+2)+').');if(name&&name.toUpperCase().replace(/\s+/g,' ')!==String(profile.student||'').toUpperCase().replace(/\s+/g,' '))throw Error('Student name does not match '+reg+'.');
+ const score=Number(a),max=Number(b);if(!/^\d+(?:\.\d+)?$/.test(a)||!/^\d+(?:\.\d+)?$/.test(b)||!Number.isFinite(score)||!Number.isFinite(max)||score<0||max<=0||score>max||max>10000||subject.length>150)throw Error('Invalid marks or subject at row '+(i+2)+'.');
+ if(!groups.has(reg))groups.set(reg,{uid:profile.uid,reg,student:profile.student,rows:[]});const g=groups.get(reg);if(g.rows.some(r=>r.subject.toLowerCase()===subject.toLowerCase()))throw Error('Repeated subject '+subject+' for '+reg+'.');if(g.rows.length>=100)throw Error('Too many subjects for '+reg+'.');g.rows.push({subject,score,max})}
+ if(!groups.size)throw Error('No completed results found.');if(groups.size>400)throw Error('Upload at most 400 students at a time.');return [...groups.values()];
+}
+
+let rosterRows=[],profiles=[],requestRows=[],examDraft=null,examRevision=0,examPublishing=false;
+async function reloadRoster(){const out=el('rosterMsg');out.textContent='Loading…';try{[rosterRows,profiles]=await Promise.all([service().listRoster(),service().listStudents()]);drawRoster();out.textContent=rosterRows.length+' roster entries · '+profiles.length+' activated records.'}catch(e){out.textContent=e.message||'Unable to load student records.'}}
+function drawRoster(){const box=el('rosterList');box.replaceChildren();const q=el('rosterSearch').value.trim().toUpperCase();const rows=rosterRows.filter(r=>(r.reg+' '+r.student).toUpperCase().includes(q));if(!rows.length)txt('p','No matching students. Import the private roster first.',box);
+ for(const row of rows){const matches=profiles.filter(p=>String(p.reg||'').toUpperCase()===row.reg),p=matches[0];const card=txt('details','',box);txt('summary',row.reg+' · '+row.student+' · '+(p?'Active record':'Not activated'),card);const form=txt('form','',card);const add=(label,type,value)=>{const l=txt('label',label,form),inp=txt('input','',l);inp.type=type;inp.value=value||'';inp.required=true;return inp};const dob=add('Real date of birth','date',p?.dob);dob.max=new Date().toISOString().slice(0,10);const course=add('Class / programme','text',p?.course);course.maxLength=80;const noteLabel=txt('label','Personal update / attendance note',form),note=txt('textarea','',noteLabel);note.value=p?.note||'';note.maxLength=2000;const pass=txt('p','Initial/reset password = DDMMYYYY. If the student has already changed their password, resetting replaces it.',form);const resetLabel=txt('label',' Reset password to DOB when saving (owner only)',form),reset=txt('input','',resetLabel);reset.type='checkbox';reset.checked=!p;reset.disabled=window.studentAccountOwner===false;dob.disabled=window.studentAccountOwner===false;const save=txt('button',p?'Save student':'Activate login',form),out=txt('output','',form);if(!p&&window.studentAccountOwner===false){save.disabled=true;out.textContent='Only the owner can activate a login.'}if(matches.length>1){save.disabled=true;out.textContent='Duplicate register number. Resolve in Firebase before editing.'}
+ form.onsubmit=e=>{e.preventDefault();if(!confirm((reset.checked||!p?'Create/reset login and ':'')+'save this private student record?'))return;action(form,async()=>{let uid=p?.uid;if(!uid||reset.checked||dob.value!==p?.dob){const result=await service().manageStudent({reg:row.reg,student:row.student,dob:dob.value,uid:uid||'',reset:!uid||reset.checked});uid=result.uid}await service().saveProfile(uid,{student:row.student,reg:row.reg,dob:dob.value,course:course.value.trim(),note:note.value.trim()});out.textContent='Saved.';await reloadRoster()})};
+ }}
+el('rosterSearch').oninput=drawRoster;el('loadRoster').onclick=reloadRoster;
+el('rosterImport').onsubmit=e=>{e.preventDefault();action(e.target,async()=>{const f=el('rosterFile').files[0];if(!f||f.size>100000)throw Error('Select the supplied private roster JSON.');const list=JSON.parse(await f.text());if(!Array.isArray(list)||!list.length||list.length>400)throw Error('Invalid roster.');const seen=new Set();for(const r of list){if(typeof r.reg!=='string'||!/^MUD\d{3}$/.test(r.reg)||typeof r.student!=='string'||!r.student.trim()||r.student.length>100||seen.has(r.reg))throw Error('Invalid or duplicate register number.');seen.add(r.reg)}if(!confirm('Import '+list.length+' private roster entries?'))return;await service().importRoster(list.map(r=>({reg:r.reg,student:r.student.trim()})));await reloadRoster();msg(e.target,'Roster saved privately.')})};
+function invalidateExam(){examRevision++;examDraft=null;el('publishExam').disabled=true;el('examPreview').replaceChildren();el('examStatus').textContent=''}
+el('examImport').oninput=invalidateExam;
+function validateCompleteRoster(groups,roster){
+ if(!roster.length)throw Error('Import the private student roster before publishing.');
+ const expected=new Map(roster.map(r=>[r.reg.toUpperCase(),r]));
+ const normalize=s=>String(s||'').trim().replace(/\s+/g,' ').toUpperCase();
+ for(const g of groups){const r=expected.get(g.reg);if(!r)throw Error('Student not in the roster: '+g.reg);if(normalize(r.student)!==normalize(g.student))throw Error('Roster and account name differ for '+g.reg+'. Correct the student record first.');}
+ const actual=new Set(groups.map(g=>g.reg));return roster.filter(r=>!actual.has(r.reg.toUpperCase()));
+}
+function examTotals(rows){return rows.reduce((t,r)=>({score:t.score+r.score,max:t.max+r.max}),{score:0,max:0})}
+el('examImport').onsubmit=e=>{e.preventDefault();if(examPublishing)return;invalidateExam();const revision=examRevision;action(e.target,async()=>{
+ const form=e.target,file=el('examFile').files[0],examId=form.elements.examId.value.trim(),exam=form.elements.examName.value.trim(),date=form.elements.date.value;
+ if(!/^[A-Za-z0-9_-]{1,64}$/.test(examId)||!exam||exam.length>100)throw Error('Enter valid exam ID and name.');
+ const [rows,ps,roster]=await Promise.all([readResultsWorkbook(file),service().listStudents(),service().listRoster()]);
+ if(revision!==examRevision)throw Error('Inputs changed. Validate again.');
+ const groups=validateExamRows(rows,ps).sort((a,b)=>a.reg.localeCompare(b.reg)),missing=validateCompleteRoster(groups,roster);
+ const box=el('examPreview');txt('h3',exam+' · '+groups.length+' / '+roster.length+' students',box);
+ txt('p',groups.reduce((n,g)=>n+g.rows.length,0)+' subject marks · '+(missing.length?'Incomplete roster':'Complete roster'),box);
+ if(missing.length)txt('p','Missing results: '+missing.map(r=>r.reg+' '+r.student).join(', '),box);
+ for(const g of groups){const d=txt('details','',box);const t=examTotals(g.rows);txt('summary',g.reg+' · '+g.student+' · '+g.rows.length+' subjects · '+(+t.score.toFixed(2))+'/'+(+t.max.toFixed(2)),d);for(const r of g.rows)txt('p',r.subject+' — '+r.score+' / '+r.max,d);txt('strong','Percentage: '+(100*t.score/t.max).toFixed(2)+'%',d)}
+ if(missing.length){msg(form,'Add missing student results, then validate again. Nothing has been published.');return}
+ examDraft={examId,exam,date,groups};el('publishExam').disabled=false;msg(form,'Complete roster validated. Review the marks and publish when ready.');
+})};
+el('publishExam').onclick=async()=>{if(!examDraft||examPublishing)return;const draft=examDraft;if(!confirm('Publish '+draft.exam+' ('+draft.examId+') for all '+draft.groups.length+' students? Reusing this ID replaces only this exam.'))return;examPublishing=true;el('publishExam').disabled=true;const fields=[...el('examImport').querySelectorAll('input,button')];fields.forEach(x=>x.disabled=true);el('examStatus').textContent='Publishing…';try{
+ const [ps,roster]=await Promise.all([service().listStudents(),service().listRoster()]);
+ const missing=validateCompleteRoster(draft.groups,roster);if(missing.length||draft.groups.some(g=>ps.filter(p=>p.reg===g.reg).length!==1||!ps.some(p=>p.reg===g.reg&&p.uid===g.uid&&p.student===g.student)))throw Error('Student roster or accounts changed. Validate the workbook again.');
+ await service().publishExam(draft);examDraft=null;el('examStatus').textContent='Published '+draft.groups.length+' student results · '+draft.exam+'. Other examinations were not changed.';
+ }catch(e){el('examStatus').textContent='Publish not confirmed: '+e.message;examDraft=null;}finally{examPublishing=false;fields.forEach(x=>x.disabled=false)}};
+async function reloadRequests(){const out=el('requestMsg');out.textContent='Loading…';try{[requestRows,profiles]=await Promise.all([service().listRequests(),service().listStudents()]);drawRequests();out.textContent=requestRows.filter(r=>r.status==='Pending').length+' pending requests.'}catch(e){out.textContent=e.message||'Unable to load requests.'}}
+el('refreshRequests').onclick=reloadRequests;el('studentRequestFilter').onchange=drawRequests;
+function drawRequests(){const box=el('adminRequests');box.replaceChildren();const filter=el('studentRequestFilter').value;const rows=requestRows.filter(r=>filter==='all'||r.kind===filter).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));if(!rows.length)txt('p','No requests in this view.',box);for(const r of rows){const profile=profiles.find(p=>p.uid===r.uid),card=txt('details','',box);txt('summary',(profile?.reg||r.uid)+' · '+(profile?.student||'Student')+' · '+r.kind+' · '+r.status,card);if(r.message)txt('p',r.message,card);if(r.kind==='condonation')txt('p','DOB verification: matched student record at submission.',card);if(r.reply)txt('p','Reply: '+r.reply,card);if(r.kind==='photo'&&/^data:image\/jpeg;base64,/.test(r.photo||'')){const img=txt('img','',card);img.src=r.photo;img.alt='Requested student photo';img.style.cssText='width:110px;height:110px;object-fit:cover;border-radius:50%;margin:12px 0'}if(r.status!=='Pending')continue;const label=txt('label','Office reply (optional)',card),reply=txt('textarea','',label);reply.maxLength=500;for(const status of ['Approved','Rejected']){const btn=txt('button',status==='Approved'?'Approve':'Reject',card);btn.onclick=async()=>{if(!confirm(status+' this request?'))return;btn.disabled=true;try{await service().reviewRequest(r.id,status,reply.value.trim());await reloadRequests()}catch(e){el('requestMsg').textContent=e.message||'Could not update request.';btn.disabled=false}}}}}
+
 </script>
 </body>
 </html>
