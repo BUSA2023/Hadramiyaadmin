@@ -18,6 +18,27 @@ export default async function handler(req,res){
  const token=req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];if(!token)return fail(401,'Sign in as owner.');
  try{const {payload:c}=await jwtVerify(token,keys,{algorithms:['RS256'],issuer:'https://securetoken.google.com/'+project,audience:project,requiredClaims:['sub','exp','iat','auth_time']});const now=Date.now()/1000;
  if(!c.sub||c.iat>now||c.auth_time>now||now-c.auth_time>12*3600||c.firebase?.sign_in_provider!=='google.com'||c.email_verified!==true||String(c.email).toLowerCase()!==owner)return fail(403,'Only the owner may create or reset student logins. Sign in again if necessary.');}catch{return fail(401,'Could not verify owner login. Sign in again.')}
+ // Renumbering keeps the UID and password; only the register-derived email is changed.
+ const operation=req.body?.action;
+ if(operation==='rename'||operation==='rename-check'){
+  const {reg,newReg,uid}=req.body||{};
+  if(typeof reg!=='string'||!/^MUD\d{3}$/.test(reg)||typeof newReg!=='string'||!/^MUD\d{3}$/.test(newReg)||reg===newReg||typeof uid!=='string'||!/^[a-zA-Z0-9_-]{1,128}$/.test(uid))return fail(400,'Invalid register change.');
+  if(!process.env.DARS_AUTH_SERVICE_ACCOUNT)return fail(503,'Configure DARS_AUTH_SERVICE_ACCOUNT in Vercel and redeploy.');
+  const oldEmail='reg-'+reg.toLowerCase()+'@students.hadra-aaa89.invalid',newEmail='reg-'+newReg.toLowerCase()+'@students.hadra-aaa89.invalid';
+  try{
+   const oauth=await accessToken();
+   const users=(await identityCall(':lookup',{localId:[uid]},oauth)).users||[],u=users[0];
+   if(users.length!==1||u.localId!==uid||u.disabled||u.providerUserInfo?.some(p=>p.providerId!=='password')||![oldEmail,newEmail].includes(u.email))return fail(409,'UID does not match the expected student password account. Check Firebase Authentication.');
+   const target=(await identityCall(':lookup',{email:[newEmail]},oauth)).users||[];
+   if(target.some(v=>v.localId!==uid)||target.length>1)return fail(409,'New register number already has a different Firebase account.');
+   if(operation==='rename'&&u.email!==newEmail){
+    const changed=await identityCall(':update',{localId:uid,email:newEmail,emailVerified:false},oauth);
+    if(changed.localId!==uid||changed.email!==newEmail)throw Error('Unconfirmed email change');
+   }
+   return res.status(200).json({uid,reg:newReg});
+  }catch{return fail(502,'Register change not confirmed. Check Firebase Authentication and retry the pending change.')}
+ }
+ if(operation!=null)return fail(400,'Invalid account operation.');
  const {reg,student,dob,uid='',reset}=req.body||{};if(typeof reg!=='string'||!/^MUD\d{3}$/.test(reg)||typeof student!=='string'||!student.trim()||student.length>100||typeof uid!=='string'||(uid&&!/^[a-zA-Z0-9_-]{1,128}$/.test(uid))||typeof reset!=='boolean'||typeof dob!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(dob))return fail(400,'Invalid register number, name or DOB.');
  const date=new Date(dob+'T00:00:00Z');if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==dob||date.getUTCFullYear()<1900||date.getTime()>Date.now())return fail(400,'Enter the real, valid date of birth.');
  if(!process.env.DARS_AUTH_SERVICE_ACCOUNT)return fail(503,'Configure DARS_AUTH_SERVICE_ACCOUNT in Vercel and redeploy.');
