@@ -38,7 +38,13 @@ export default async function handler(req,res){
    return res.status(200).json({uid,reg:newReg});
   }catch{return fail(502,'Register change not confirmed. Check Firebase Authentication and retry the pending change.')}
  }
- if(operation!=null)return fail(400,'Invalid account operation.');
+ if(operation==='check'){
+  const {reg,uid}=req.body||{};
+  if(typeof reg!=='string'||!/^MUD\d{3}$/.test(reg)||typeof uid!=='string'||!/^[a-zA-Z0-9_-]{1,128}$/.test(uid))return fail(400,'Invalid student identity.');
+  if(!process.env.DARS_AUTH_SERVICE_ACCOUNT)return fail(503,'Configure DARS_AUTH_SERVICE_ACCOUNT in Vercel and redeploy.');
+  try{const oauth=await accessToken();const email='reg-'+reg.toLowerCase()+'@students.hadra-aaa89.invalid';const users=(await identityCall(':lookup',{email:[email]},oauth)).users||[];const u=users[0];return res.status(200).json({available:users.length===1&&u.localId===uid&&!u.disabled&&!u.providerUserInfo?.some(p=>p.providerId!=='password')})}catch{return fail(502,'Could not check Firebase login. Verify service account and try again.')}
+ }
+ if(operation!=null&&operation!=='activate')return fail(400,'Invalid account operation.');
  const {reg,student,dob,uid='',reset}=req.body||{};if(typeof reg!=='string'||!/^MUD\d{3}$/.test(reg)||typeof student!=='string'||!student.trim()||student.length>100||typeof uid!=='string'||(uid&&!/^[a-zA-Z0-9_-]{1,128}$/.test(uid))||typeof reset!=='boolean'||typeof dob!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(dob))return fail(400,'Invalid register number, name or DOB.');
  const date=new Date(dob+'T00:00:00Z');if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==dob||date.getUTCFullYear()<1900||date.getTime()>Date.now())return fail(400,'Enter the real, valid date of birth.');
  if(!process.env.DARS_AUTH_SERVICE_ACCOUNT)return fail(503,'Configure DARS_AUTH_SERVICE_ACCOUNT in Vercel and redeploy.');
@@ -46,7 +52,7 @@ export default async function handler(req,res){
  try{
   const oauth=await accessToken();const users=(await identityCall(':lookup',{email:[email]},oauth)).users||[];
   if(users.length>1)return fail(409,'Duplicate account. Check Firebase Authentication.');
-  const user=users[0];if(uid&&(!user||user.localId!==uid))return fail(409,'Existing UID does not match this register alias. Use the private migration guide; do not create a duplicate.');
+  const user=users[0];if(operation==='activate'&&(user||uid))return fail(409,'A Firebase account already exists for this register number. Check it and link the existing UID rather than resetting it.');if(uid&&(!user||user.localId!==uid))return fail(409,'Existing UID does not match this register alias. Use the private migration guide; do not create a duplicate.');
   if(user){if(user.disabled)return fail(409,'Existing account is disabled. Review it in Firebase Authentication.');if(user.providerUserInfo?.some(p=>p.providerId!=='password'))return fail(409,'Existing account uses another provider. Do not reset it here.');if(reset)await identityCall(':update',{localId:user.localId,password},oauth);return res.status(200).json({uid:user.localId})}
   if(!reset)return fail(409,'Account is missing. Choose activate login.');const created=await identityCall('',{email,password,displayName:student.trim()},oauth);if(!created.localId)throw Error('No account ID returned');return res.status(201).json({uid:created.localId});
  }catch{return fail(502,'Account operation not confirmed. Verify Firebase Auth permissions, password policy and the service account. Check the account before retrying.')}
