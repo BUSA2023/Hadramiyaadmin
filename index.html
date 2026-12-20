@@ -201,7 +201,13 @@ button:active:not(:disabled){filter:brightness(.96)}
  #authWait .waitline::before{content:"";display:block;height:100%;width:35%;background:rgb(var(--c-gold));border-radius:8px;animation:authMove 1.5s ease-in-out infinite alternate}
  @keyframes authMove{to{transform:translateX(186%)}}@media(prefers-reduced-motion:reduce){#authWait .waitline::before{animation:none}}
  #authWait button{padding:10px 16px;border-radius:8px;background:rgb(var(--c-deep));color:rgb(var(--c-ivory));margin-top:10px}
- </style></head>
+ </style><style>
+#rosterImportPreview:not(:empty){max-height:min(45vh,400px);overflow:auto;padding:0 12px;border:1px solid rgb(var(--c-border));border-radius:8px;margin:12px 0;scrollbar-gutter:stable}
+#rosterImportPreview:empty{display:none}
+#rosterReviewActions p{color:rgb(var(--c-deep));font-weight:600}
+#rosterImportPanel button{min-height:44px}
+#rosterReviewActions button.secondary:hover{color:rgb(var(--c-ivory))}
+</style></head>
 <body class="bg-ivory text-ink font-sans antialiased min-h-screen flex flex-col">
 
     <!-- =========================================================
@@ -387,20 +393,20 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                             <input id="ed-brandSub" type="text" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
                         </div>
                         <div>
-                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Hero Eyebrow</label>
+                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Text above the title (optional)</label>
                             <input id="ed-heroEyebrow" type="text" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
                         </div>
                         <div>
-                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Hero Main Title</label>
+                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Homepage title</label>
                             <input id="ed-heroTitle" type="text" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
                         </div>
                         <div class="sm:col-span-2">
-                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Hero Tagline</label>
+                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Tagline</label>
                             <input id="ed-heroTagline" type="text" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
                         </div>
                         <div class="sm:col-span-2">
-                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Home Overview Paragraph</label>
-                            <textarea id="ed-heroDesc" rows="4" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm"></textarea>
+                            <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Introduction</label>
+                            <textarea id="ed-heroDesc" dir="auto" rows="6" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm"></textarea>
                         </div>
                         <div>
                             <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Primary Button Text</label>
@@ -502,13 +508,13 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                                 <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Vision Title</label>
                                 <input id="ed-visionTitle" type="text" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm mb-2" />
                                 <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Vision Statement</label>
-                                <textarea id="ed-visionText" rows="3" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm"></textarea>
+                                <textarea id="ed-visionText" dir="auto" rows="6" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm"></textarea>
                             </div>
                             <div>
                                 <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Mission Title</label>
                                 <input id="ed-missionTitle" type="text" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm mb-2" />
                                 <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">Mission Statement</label>
-                                <textarea id="ed-missionText" rows="3" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm"></textarea>
+                                <textarea id="ed-missionText" dir="auto" rows="6" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm"></textarea>
                             </div>
                         </div>
                     </div>
@@ -681,7 +687,10 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
             <div id="tab-admissions" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Applications</p><h2>Admissions inbox</h2><label>Filter by status<select id="filter"><option>All</option><option>New</option><option>Reviewing</option><option>Accepted</option><option>Declined</option></select></label><output id="inboxMsg"></output><div id="applications"></div></div></div>
 <div id="tab-studentmanage" class="admin-panel hidden"><div class="pbox roster-box"><div class="campus-section-head"><div><h2>Students &amp; accounts</h2><p>Search, edit records and manage logins. Changes here save directly to Firebase.</p></div><button type="button" id="loadRoster" class="secondary">↻ Refresh</button></div>
 <div class="roster-tools" id="rosterTools" hidden><details><summary>＋ Add student</summary><form id="addStudentForm" hidden><div class="pfields"><label>Register number<input name="reg" maxlength="6" pattern="[Mm][Uu][Dd][0-9]{3}" placeholder="MUD042" required></label><label>Student name<input name="student" maxlength="100" required></label></div><button>Add student</button><output></output></form></details>
-<details id="rosterImportPanel"><summary>Import / update roster</summary><form id="rosterImport"><p>Choose the separate private roster JSON file. Preview corrected names and dates before saving; passwords are never changed by import.</p><label>Private roster JSON<input type="file" id="rosterFile" accept=".json,application/json" required></label><button>Review file</button><output></output></form><div id="rosterImportPreview" aria-live="polite"></div><button id="applyRosterImport" type="button" disabled>Apply reviewed corrections</button></details>
+<details id="rosterImportPanel"><summary>Import / update roster</summary><form id="rosterImport"><p>Choose a private roster JSON file, then review and apply the changes. Importing keeps existing passwords. You can activate new logins after saving.</p><label>Private roster JSON<input type="file" id="rosterFile" accept=".json,application/json" required></label><button>Review file</button><output></output></form><div id="rosterImportPreview" aria-live="polite" tabindex="0" aria-label="Changes to review"></div>
+<div id="rosterReviewActions" hidden><p>Preview only. Apply these changes to save the names and dates.</p>
+<button id="applyRosterImport" type="button" disabled>Apply reviewed corrections</button>
+<button id="discardRosterImport" class="secondary" type="button">Discard preview</button></div></details>
 <details><summary>Activate accounts in bulk</summary><p>Create only new accounts for students with a valid DOB. Existing profiles and logins will be skipped, never reset.</p><button id="activateReady" type="button">Activate ready students</button><output id="bulkActivationStatus" aria-live="polite"></output></details></div>
 <output id="rosterMsg" aria-live="polite"></output><div class="roster-filters"><label>Search student<input id="rosterSearch" type="search" placeholder="Name or register number"></label><label>Status<select id="rosterFilter"><option value="active">All current</option><option value="activated">Activated</option><option value="ready">Ready to activate</option><option value="missing">Missing DOB</option><option value="archived">Archived</option><option value="all">All records</option></select></label></div><div id="rosterList"></div></div></div>
 <div id="tab-exams" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Academic management</p><h2>Exam results</h2><button type="button" id="downloadExamTemplate" class="secondary">↓ Download current Excel template</button><output id="templateStatus"></output><p>One Excel workbook for the entire student roster. Enter each student’s actual subject names in the Results sheet, one row per subject. Leave unused subject rows blank. A complete roster is required before publishing. Use a new exam ID for each examination; reuse an ID only to correct that exam.</p><form id="examImport"><div class="pfields"><label>Exam ID<input name="examId" required pattern="[A-Za-z0-9_-]{1,64}" placeholder="2026-annual" autocomplete="off"></label><label>Exam name<input name="examName" maxlength="100" required placeholder="Annual Examination 2026"></label><label>Exam date (optional)<input name="date" type="date"></label></div><label>Excel result file (.xlsx)<input id="examFile" required type="file" accept=".xlsx"></label><button>Validate all students &amp; preview</button><output aria-live="polite"></output></form><div id="examPreview" aria-live="polite"></div><button id="publishExam" disabled>Publish verified results</button><output id="examStatus"></output></div></div>
@@ -728,6 +737,7 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
         function getDefaultSiteData() {
             return {
                 schemaVersion: 3,
+                homeCopyRevision: 1,
                 theme: 'sapphire-gold',
                 customTheme: {primary:'#0c2d36', accent:'#ba8a3e', surface:'#f7fafa'},
                 
@@ -736,10 +746,10 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                 brandSub: 'Chenakkalangadi · Malappuram',
                 logoUrl: 'https://raw.githubusercontent.com/BUSA2023/Hadraiya/refs/heads/main/file_000000007cc08211be292d575072aa54.png',
                 heroImageUrl: '',
-                heroEyebrow: 'Chenakkalangadi · Malappuram · Kerala',
-                heroTitle: 'Markazul Ulama Dars',
-                heroTagline: 'Guidance · Knowledge · Righteous Generation',
-                heroDesc: "Rooted in the timeless Dars tradition of Kerala and inspired by the scholarly legacy of Ponmala Fareed Usthad (N.M.), Markazul Ulama Dars in Chenakkalangadi, Malappuram is devoted to classical Islamic sciences, Qur'anic exegesis, prophetic wisdom, and the cultivation of Adab under the leadership of Shaikhuna Usthad Muhammadali Baqavi Omasheri.",
+                heroEyebrow: "",
+                heroTitle: "MARKAZUL ULAMA DARS CHENKKALANGADI",
+                heroTagline: "Preserving Tradition. Nurturing Character. Shaping Tomorrow.",
+                heroDesc: "A premier center for classical Islamic sciences and holistic Dars education in Malappuram. Guided by Kerala’s rich scholarly heritage, we empower students with authentic sacred knowledge, Qur’anic wisdom, and refined Adab to serve the community with integrity.",
                 heroBtnPrimary: 'Explore Programs',
                 heroBtnSecondary: 'About Our Usthad',
                 footerOrg: 'Markazul Ulama Dars, Chenakkalangadi',
@@ -754,10 +764,10 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                 aboutHeading: 'Preserving Sacred Scholarship in Malappuram',
                 aboutP1: 'Markazul Ulama Dars stands as a sanctuary of traditional Islamic learning in Chenakkalangadi, Malappuram. Continuing the revered Kerala Dars heritage initiated under the inspiration of Ponmala Fareed Usthad (N.M.), we guide residential students through classical texts in Fiqh, Tafsir, Hadith, and Arabic sciences.',
                 aboutP2: 'Under the mentorship of Shaikhuna Usthad Muhammadali Baqavi Omasheri, our institution unites academic excellence with Adab, moral refinement, articulate expression, and strong Islamic character.',
-                visionTitle: 'Our Vision',
-                visionText: 'To nurture a righteous, knowledgeable, and disciplined generation who carry sacred wisdom with humility and illuminate society through Adab and character.',
-                missionTitle: 'Our Mission',
-                missionText: 'To provide authentic classical Dars education paired with spiritual mentorship, moral refinement, and literary excellence in Malappuram and beyond.',
+                visionTitle: "Our Vision",
+                visionText: "To nurture well-rounded scholars and compassionate leaders who blend sacred classical wisdom with moral integrity, spiritual depth, and meaningful service to society.",
+                missionTitle: "Our Mission",
+                missionText: "To offer authentic Dars education encompassing classical texts, Quranic mastery, and scholarly guidance, alongside structured mentorship, literary excellence, and impactful community outreach.",
                 pillars: [
                     { num: '01', title: 'Dars & Learning', desc: "Systematic classical Islamic studies in jurisprudence, theology, Arabic, and Qur'anic sciences." },
                     { num: '02', title: 'Islamic Programs', desc: 'Regular spiritual Majlis, religious discourses, and commemorative scholarly assemblies.' },
@@ -769,7 +779,7 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                         name: 'Shaikhuna Usthad Muhammadali Baqavi Omasheri',
                         role: 'Chief Mudarris · Markazul Ulama Dars, Chenakkalangadi',
                         bio: USTHAD_FULL_BIO,
-                        quote: 'Knowledge is the light of life, and Adab is the beauty of character.',
+                        quote: "May the knowledge we learn be humility,\nreflect in our actions,\nand remain solely for the sake of Allah.",
                         photoUrl: 'https://raw.githubusercontent.com/BUSA2023/Hadraiya/main/usthad.jpg'
                     }
                 ],
@@ -846,6 +856,17 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                 if (!merged.usthads.length || merged.usthads[0].name === 'Principal Mudarris') {
                     merged.usthads = defaults.usthads;
                 }
+            }
+            // Bring the previous CMS payload up to date, then honour subsequent edits.
+            if (!(Number(raw.homeCopyRevision) >= defaults.homeCopyRevision)) {
+                const homeKeys = ['heroEyebrow','heroTitle','heroTagline','heroDesc',
+                    'visionTitle','visionText','missionTitle','missionText'];
+                for (const key of homeKeys) merged[key] = defaults[key];
+                if (merged.usthads[0]) {
+                    merged.usthads = [...merged.usthads];
+                    merged.usthads[0] = {...merged.usthads[0], quote: defaults.usthads[0].quote};
+                }
+                merged.homeCopyRevision = defaults.homeCopyRevision;
             }
             if (!raw.schemaVersion || raw.schemaVersion < 3) {
                 merged.theme = defaults.theme;
@@ -1192,7 +1213,9 @@ function addAdminUpdate(){
                             <input type="text" value="${escapeHtml(u.role)}" oninput="adminDraft.usthads[${i}].role = this.value" placeholder="Role / Title" class="px-3 py-2 rounded border border-borderline bg-ivory text-xs" />
                         </div>
                         <textarea rows="8" oninput="adminDraft.usthads[${i}].bio = this.value" placeholder="Full Biography (use blank lines between paragraphs)" class="w-full px-3 py-2 rounded border border-borderline bg-ivory text-xs leading-relaxed">${escapeHtml(u.bio)}</textarea>
-                        <input type="text" value="${escapeHtml(u.quote)}" oninput="adminDraft.usthads[${i}].quote = this.value" placeholder="Scholarly Quote (optional)" class="w-full px-3 py-2 rounded border border-borderline bg-ivory text-xs" />
+                        <label class="block text-sm">Usthad quote (optional)
+                            <textarea rows="4" dir="auto" oninput="adminDraft.usthads[${i}].quote = this.value" class="w-full px-3 py-2 rounded border border-borderline bg-ivory text-sm leading-relaxed">${escapeHtml(u.quote || '')}</textarea>
+                        </label>
                         <div class="flex justify-end">
                             <button type="button" onclick="adminDraft.usthads.splice(${i}, 1); renderAdminUsthadsList();" class="text-[10px] uppercase tracking-[0.14em] text-red-700 hover:underline cursor-pointer">Remove Profile</button>
                         </div>
@@ -2027,23 +2050,54 @@ function drawRoster(){
 }
 el('rosterSearch').oninput=drawRoster;el('rosterFilter').onchange=drawRoster;el('loadRoster').onclick=()=>reloadRoster();
 el('addStudentForm').onsubmit=e=>{e.preventDefault();const f=e.target;action(f,async()=>{const reg=f.elements.reg.value.trim().toUpperCase(),student=nameValue(f.elements.student);uniqueReg(reg);await service().addRoster(reg,student);f.reset();el('rosterSearch').value='';el('rosterFilter').value='active';invalidateExam();await reloadRoster('Student added');msg(f,'Added. Open the student to activate their login.')})};
-function clearRosterPreview(){rosterImportDraft=null;el('applyRosterImport').disabled=true;el('rosterImportPreview').replaceChildren()}
+function clearRosterPreview(){
+ rosterImportDraft=null;
+ el('applyRosterImport').disabled=true;
+ el('rosterReviewActions').hidden=true;
+ el('rosterImportPreview').replaceChildren();
+ el('rosterImport').querySelector('output').textContent='';
+ el('bulkActivationStatus').textContent='';
+}
+el('discardRosterImport').onclick=()=>{clearRosterPreview();el('rosterFile').value=''};
 el('rosterFile').onchange=clearRosterPreview;
 el('rosterImport').onsubmit=e=>{e.preventDefault();clearRosterPreview();action(e.target,async()=>{
  const f=el('rosterFile').files[0];if(!f||f.size>100000)throw Error('Select the supplied private roster JSON.');const list=JSON.parse(await f.text());
  if(!Array.isArray(list)||!list.length||list.length>200)throw Error('Use 1–200 private roster entries at a time.');const seen=new Set();
  for(const r of list){if(typeof r.reg!=='string'||!validReg(r.reg)||typeof r.student!=='string'||!cleanName(r.student)||r.student.length>100||seen.has(r.reg)||(r.dob!=null&&r.dob!==''&&!validDOB(r.dob)))throw Error('Invalid or duplicate register/name/DOB.');seen.add(r.reg)}
  const [rs,ps]=await Promise.all([service().listRoster(),service().listStudents()]);const map=new Map(rs.map(r=>[r.reg,r])),box=el('rosterImportPreview');let changes=0,missing=0,skip=0;
+ if (el('rosterFile').files[0]!==f) return;
  const clean=list.map(r=>({reg:r.reg,student:cleanName(r.student),dob:r.dob||''}));
  for(const r of clean){const old=map.get(r.reg),matches=ps.filter(p=>p.reg===r.reg),p=matches[0];if(matches.length>1)throw Error('Duplicate profile '+r.reg);if(old?.archived||old?.retired||old?.renameFrom||p?.archived){txt('p',r.reg+' · Skipped (archived, retired or pending)',box);skip++;continue}
   const dob=r.dob||p?.dob||old?.dob||'';if(!dob)missing++;if(!old||old.student!==r.student||old.dob!==dob||(p&&(p.student!==r.student||p.dob!==dob))){changes++;const d=txt('div','',box);d.className='roster-import-row';txt('strong',r.reg+' · '+r.student,d);txt('p',(old?'Previous: '+old.student:'New student')+' · DOB '+(dob||'not supplied')+(p?' · existing password unchanged':''),d)}
  }
- rosterImportDraft=clean;el('applyRosterImport').disabled=false;msg(e.target,clean.length+' entries · '+changes+' corrections/additions · '+missing+' missing DOB · '+skip+' skipped. Review below before applying.');
+ el('rosterReviewActions').hidden=!changes;
+ if(changes){rosterImportDraft=clean;el('applyRosterImport').disabled=false}
+ msg(e.target,clean.length+(clean.length===1?' entry':' entries')+' · '+changes+' to save · '+missing+' missing DOB · '+skip+' skipped.'+(changes?' Review the changes below.':' No changes to apply.'));
+
 })};
-el('applyRosterImport').onclick=async()=>{if(!rosterImportDraft||!confirm('Apply reviewed names and supplied DOBs to the private roster and matching profiles? Existing passwords will NOT change.'))return;const b=el('applyRosterImport'),out=el('rosterImport').querySelector('output');await rosterTask(b,out,async()=>{const result=await service().importRoster(rosterImportDraft);clearRosterPreview();invalidateExam();await reloadRoster('Roster corrections saved');out.textContent=result.count+' records processed. '+result.skipped.length+' archived/retired/pending skipped. Passwords unchanged.'});b.disabled=!rosterImportDraft};
+el('applyRosterImport').onclick=async()=>{if(!rosterImportDraft||!confirm('Apply reviewed names and supplied DOBs to the private roster and matching profiles? Existing passwords will NOT change.'))return;const b=el('applyRosterImport'),out=el('rosterImport').querySelector('output');
+ const controls=[el('rosterFile'),el('discardRosterImport'),el('rosterImport').querySelector('button')];
+ controls.forEach(c=>c.disabled=true);
+ await rosterTask(b,out,async()=>{
+  const result=await service().importRoster(rosterImportDraft);
+  clearRosterPreview();el('rosterFile').value='';invalidateExam();await reloadRoster('Roster corrections saved');
+  out.textContent=result.count+(result.count===1?' record saved. ':' records saved. ')+result.skipped.length+' skipped. Passwords unchanged. Use Activate login for one student or Activate ready students for all eligible students.';
+ });
+ controls.forEach(c=>c.disabled=false);
+ b.disabled=!rosterImportDraft};
 el('activateReady').onclick=async()=>{if(bulkBusy)return;const btn=el('activateReady'),out=el('bulkActivationStatus');bulkBusy=true;btn.disabled=true;try{
  const [rs,ps]=await Promise.all([service().listRoster(),service().listStudents()]);const ready=currentRoster(rs).filter(r=>!r.renameFrom&&validDOB(r.dob)&&!ps.some(p=>p.reg===r.reg));
- if(!ready.length){out.textContent='No new students with valid DOBs to activate.';return}if(!confirm('Create '+ready.length+' new logins using their DOB initially? Existing logins will not be reset.'))return;
+ if(rosterImportDraft){
+  el('rosterImportPanel').open=true;
+  out.textContent='Your file is still a preview. Apply reviewed corrections to save the dates first, or discard the preview to use saved records.';
+  el('rosterReviewActions').scrollIntoView({block:'center'});return;
+ }
+ if(!ready.length){
+  const missing=currentRoster(rs).filter(r=>!r.renameFrom&&!validDOB(r.dob)&&!ps.some(p=>p.reg===r.reg)).length;
+  out.textContent=missing?'No new logins are ready. '+missing+' still need a saved date of birth. Use Import / update roster or open a student and choose Save name & DOB.':'No new logins are ready. Existing profiles are skipped.';
+  return;
+ }
+ if(!confirm('Create '+ready.length+' new logins using their DOB initially? Existing logins will not be reset.'))return;
  let done=0,fail=[];for(const r of ready){out.textContent='Activating '+(done+fail.length+1)+' of '+ready.length+'…';try{const result=await service().manageStudent({action:'activate',reg:r.reg,student:r.student,dob:r.dob,uid:'',reset:true});await service().editRoster({reg:r.reg,uid:result.uid,student:r.student,rosterDOB:r.dob,profileData:{dob:r.dob,course:'',note:''}});done++}catch(e){fail.push(r.reg+': '+e.message);if(/DARS_AUTH_SERVICE_ACCOUNT|verify owner login|Only the owner|permission/i.test(e.message))break}}
  invalidateExam();await reloadRoster('Bulk activation finished');out.textContent=done+' created. '+fail.length+' failed. '+fail.join(' | ');if(done+fail.length<ready.length)out.textContent+=' '+(ready.length-done-fail.length)+' not attempted.';
  }catch(e){out.textContent=e.message}finally{bulkBusy=false;btn.disabled=false}};
