@@ -207,8 +207,65 @@ button:active:not(:disabled){filter:brightness(.96)}
 #rosterReviewActions p{color:rgb(var(--c-deep));font-weight:600}
 #rosterImportPanel button{min-height:44px}
 #rosterReviewActions button.secondary:hover{color:rgb(var(--c-ivory))}
-</style></head>
+</style><style>
+/* The same confirmation and keyboard behaviour in both portals. */
+.portal-modal:not([open]){display:none!important}
+.portal-modal{position:fixed;inset:0;margin:auto;width:min(400px,calc(100% - 32px));height:fit-content;max-width:none;max-height:calc(100% - 32px);padding:clamp(20px,5vw,30px);border:1px solid rgb(var(--c-border));border-radius:22px;background:rgb(var(--c-ivory));color:rgb(var(--c-ink));box-shadow:0 22px 90px #0b0d1836;overflow:auto;overscroll-behavior:contain;line-height:1.5;font-family:'Plus Jakarta Sans',Arial,sans-serif}
+.portal-modal::backdrop{background:rgba(9,18,22,.54);backdrop-filter:blur(3px)}
+body:has(.portal-modal[open]),body:has(#student-sidebar-wrapper:not(.hidden)){overflow:hidden}
+.portal-icon{flex:none;display:inline-block;vertical-align:middle;pointer-events:none}
+.portal-modal h2{font:600 clamp(27px,6vw,32px)/1.12 'Cormorant Garamond',Georgia,serif;color:rgb(var(--c-deep));text-wrap:balance}
+#signoutDialog p{font-size:14px;color:rgb(var(--c-muted));line-height:1.65;margin:12px 0 24px}
+.signout-icon{display:grid;place-items:center;border-radius:50%;height:48px;width:48px;background:rgb(var(--c-parchment));border:1px solid rgb(var(--c-border));color:rgb(var(--c-deep));margin-bottom:18px}
+.signout-icon .portal-icon{width:23px;height:23px}
+.signout-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.portal-modal button{cursor:pointer;min-height:46px;font-size:14px;font-weight:600;border-radius:10px}
+.portal-modal button:focus-visible{outline:2px solid rgb(var(--c-gold-dark));outline-offset:3px}
+#cancelSignout{background:transparent;border:1px solid rgb(var(--c-border));color:rgb(var(--c-deep))}
+#cancelSignout:hover{background:rgb(var(--c-parchment))}
+#confirmSignout{color:rgb(var(--c-ivory));background:rgb(var(--c-deep))}
+#confirmSignout:hover{background:rgb(var(--c-deep-soft))}
+#adminSignout{min-height:42px}
+@keyframes signInView{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){#signoutDialog[open]{animation:signInView .18s ease-out}}
+</style>
+</head>
 <body class="bg-ivory text-ink font-sans antialiased min-h-screen flex flex-col">
+<dialog id="signoutDialog" class="portal-modal" aria-labelledby="signoutTitle" aria-describedby="signoutHint">
+  <div class="signout-icon"><svg aria-hidden="true" class="portal-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m6-13 5 5-5 5m5-5H9"/></svg></div>
+  <h2 id="signoutTitle">Sign out of the admin portal?</h2>
+  <p id="signoutHint">Save any unpublished edits before signing out.</p>
+  <div class="signout-actions">
+    <button type="button" id="cancelSignout" autofocus>Cancel</button>
+    <button type="button" id="confirmSignout">Sign out</button>
+  </div>
+</dialog>
+<script>
+function dismissSignout(){
+    const dlg=document.getElementById('signoutDialog');
+    if(dlg.open)dlg.close();
+}
+document.addEventListener('DOMContentLoaded',()=>{
+    const dlg=document.getElementById('signoutDialog');
+    const trigger=document.getElementById('adminSignout');
+    const doSignout=()=>logoutAdmin();
+    trigger.addEventListener('click',()=>{
+        window.closeAccountDrawer?.();
+        if(typeof dlg.showModal!=='function'){
+            if(confirm(document.getElementById('signoutTitle').textContent))doSignout();
+            return;
+        }
+        if(!dlg.open)dlg.showModal();
+    });
+    document.getElementById('cancelSignout').onclick=dismissSignout;
+    document.getElementById('confirmSignout').onclick=()=>{dismissSignout();doSignout()};
+    dlg.addEventListener('click',event=>{
+        const box=dlg.getBoundingClientRect();
+        if(event.target===dlg&&(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom))dismissSignout();
+    });
+});
+</script>
+
 
     <!-- =========================================================
          ADMIN LOGIN GATE
@@ -232,6 +289,8 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
             <form onsubmit="handleAdminLogin(event)" class="space-y-4">
 <button id="googleLogin" type="submit" class="w-full py-3 rounded-md bg-deep text-ivory text-sm font-medium hover:bg-gold transition-colors cursor-pointer">Sign in with Google</button>
 <button type="button" id="retryAdminSession" hidden class="w-full py-2.5 rounded-md border border-borderline text-sm cursor-pointer">Retry existing session</button><p class="text-xs text-muted text-center">Only approved Google accounts can open this portal.</p>
+<p id="adminSignedOut" hidden role="status" class="text-sm text-deep">You’re signed out.</p>
+<script>try{if(sessionStorage.getItem('mud-signed-out')==='yes'){document.getElementById('adminSignedOut').hidden=false;sessionStorage.removeItem('mud-signed-out')}}catch{}</script>
 <p id="login-error" role="alert" class="text-xs text-red-700"></p></form>
 
             <div class="pt-4 border-t border-borderline text-center">
@@ -267,7 +326,7 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                     <button type="button" id="sitePublishButton" onclick="saveAdminChanges()" class="px-4 py-2 rounded-md bg-gold text-ivory text-[11px] uppercase tracking-[0.16em] font-medium hover:bg-gold-dark transition-colors cursor-pointer">
                         Save &amp; Publish
                     </button>
-                    <button type="button" id="verifyAdminIdentity" hidden class="px-3 py-2 rounded-md border border-gold/50 text-[11px] text-gold-light cursor-pointer">Verify Google account</button><button type="button" onclick="logoutAdmin()" class="px-3 py-2 rounded-md border border-ivory/15 text-[11px] uppercase tracking-[0.14em] text-ivory/70 hover:text-ivory cursor-pointer">
+                    <button type="button" id="verifyAdminIdentity" hidden class="px-3 py-2 rounded-md border border-gold/50 text-[11px] text-gold-light cursor-pointer">Verify Google account</button><button type="button" id="adminSignout" aria-haspopup="dialog" class="px-3 py-2 rounded-md border border-ivory/15 text-[11px] uppercase tracking-[0.14em] text-ivory/70 hover:text-ivory cursor-pointer">
                         Sign out
                     </button>
                 </div>
@@ -693,14 +752,14 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
 <button id="discardRosterImport" class="secondary" type="button">Discard preview</button></div></details>
 <details><summary>Activate accounts in bulk</summary><p>Create only new accounts for students with a valid DOB. Existing profiles and logins will be skipped, never reset.</p><button id="activateReady" type="button">Activate ready students</button><output id="bulkActivationStatus" aria-live="polite"></output></details></div>
 <output id="rosterMsg" aria-live="polite"></output><div class="roster-filters"><label>Search student<input id="rosterSearch" type="search" placeholder="Name or register number"></label><label>Status<select id="rosterFilter"><option value="active">All current</option><option value="activated">Activated</option><option value="ready">Ready to activate</option><option value="missing">Missing DOB</option><option value="archived">Archived</option><option value="all">All records</option></select></label></div><div id="rosterList"></div></div></div>
-<div id="tab-exams" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Academic management</p><h2>Exam results</h2><button type="button" id="downloadExamTemplate" class="secondary">↓ Download current Excel template</button><output id="templateStatus"></output><p>One Excel workbook for the entire student roster. Enter each student’s actual subject names in the Results sheet, one row per subject. Leave unused subject rows blank. A complete roster is required before publishing. Use a new exam ID for each examination; reuse an ID only to correct that exam.</p><form id="examImport"><div class="pfields"><label>Exam ID<input name="examId" required pattern="[A-Za-z0-9_-]{1,64}" placeholder="2026-annual" autocomplete="off"></label><label>Exam name<input name="examName" maxlength="100" required placeholder="Annual Examination 2026"></label><label>Exam date (optional)<input name="date" type="date"></label></div><label>Excel result file (.xlsx)<input id="examFile" required type="file" accept=".xlsx"></label><button>Validate all students &amp; preview</button><output aria-live="polite"></output></form><div id="examPreview" aria-live="polite"></div><button id="publishExam" disabled>Publish verified results</button><output id="examStatus"></output></div></div>
+<div id="tab-exams" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Academic management</p><h2>Exam results</h2><button type="button" id="downloadExamTemplate" class="secondary">↓ Download current Excel template</button><output id="templateStatus"></output><p>One Excel workbook for the entire student roster. Enter each student’s actual subject names in the Results sheet, one row per subject. Leave unused subject rows blank. A complete roster is required before publishing. Use a new exam ID for each examination; reuse an ID only to correct that exam.</p><form id="examImport"><div class="pfields"><label>Exam ID<input name="examId" required pattern="[A-Za-z0-9_\-]{1,64}" placeholder="2026-annual" autocomplete="off"></label><label>Exam name<input name="examName" maxlength="100" required placeholder="Annual Examination 2026"></label><label>Exam date (optional)<input name="date" type="date"></label></div><label>Excel result file (.xlsx)<input id="examFile" required type="file" accept=".xlsx"></label><button>Validate all students &amp; preview</button><output aria-live="polite"></output></form><div id="examPreview" aria-live="polite"></div><button id="publishExam" disabled>Publish verified results</button><output id="examStatus"></output></div></div>
 <div id="tab-requests" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Private student requests</p><h2>Student request inbox</h2><label>Filter<select id="studentRequestFilter"><option value="all">All requests</option><option value="photo">Photo changes</option><option value="condonation">Condonation</option><option value="problem">Problem reports</option></select></label><button id="refreshRequests" class="secondary">Refresh requests</button><output id="requestMsg"></output><div id="adminRequests"></div></div></div>
 <div id="tab-records" class="admin-panel hidden"><form id="record" class="pbox"><p class="eyebrow">Private records</p><h2>Individual record (legacy)</h2>
 <details><summary>Set up register number login</summary><section>
 <label>Register number for a new student<input id="aliasSource" maxlength="50" placeholder="Example: 0051" autocomplete="off"></label>
 <label>Firebase login alias<input readonly id="aliasResult" placeholder="Enter a register number above" onclick="this.select()"></label>
 <p>In Firebase Authentication → Users, create the student with this alias and a unique password. Copy the new UID below. Give the student only the register number and password. This tool generates the alias only.</p></section></details><p>Use the student’s UID from Firebase Authentication. Load their record before editing. Each student sees only their own published results.</p>
-<label>Student account UID<input required name="uid" pattern="[a-zA-Z0-9_-]{1,128}" autocomplete="off"></label><button type="button" id="loadRecord">Load student</button><output id="loadMsg"></output>
+<label>Student account UID<input required name="uid" pattern="[a-zA-Z0-9_\-]{1,128}" autocomplete="off"></label><button type="button" id="loadRecord">Load student</button><output id="loadMsg"></output>
 <fieldset disabled id="editor"><div class="pfields"><label>Student name<input name="student" required maxlength="100"></label><label>Registration number<input name="reg" required maxlength="50"></label>
 <label>Class<input name="course" required maxlength="80"></label><label>Exam or term<input name="exam" required maxlength="100"></label></div>
 <label>Marks · one subject per line<textarea name="marks" rows="6" maxlength="5000" placeholder="Arabic | 36 | 40&#10;English | 72 | 80"></textarea></label><small>Subject | marks obtained | maximum marks. Leave blank to publish a notice only.</small>
@@ -987,7 +1046,7 @@ function openAdminWorkspace(account){
  let tab='overview';try{tab=sessionStorage.getItem('mud-admin-tab')||'overview'}catch{}if(!document.getElementById('tab-'+tab)||(!account.owner&&tab==='access'))tab='overview';switchAdminTab(tab);
 }
 async function handleAdminLogin(event){
- event.preventDefault();if(adminLoginBusy||adminRestoring||adminSigningOut)return;adminLoginBusy=true;
+ event.preventDefault();el("adminSignedOut").hidden=true;if(adminLoginBusy||adminRestoring||adminSigningOut)return;adminLoginBusy=true;
  const button=el('googleLogin');button.disabled=true;button.textContent='Signing in…';el('login-error').textContent='';
  try{openAdminWorkspace(await service().login())}
  catch(e){adminLoginError(e)}
@@ -1003,8 +1062,8 @@ window.restoreAdminSession=async uid=>{
  finally{finishAuthCheck();adminRestoring=false;button.disabled=false;button.textContent='Sign in with Google'}
 };
 async function logoutAdmin(){
- if(adminSigningOut)return;adminSigningOut=true;isUnlocked=false;el('admin-dashboard').classList.add('hidden');
- try{await service().logout();try{sessionStorage.removeItem('mud-admin-tab')}catch{}location.reload()}
+ if(adminSigningOut)return;dismissSignout();adminSigningOut=true;isUnlocked=false;el('admin-dashboard').classList.add('hidden');
+ try{await service().logout();try{sessionStorage.removeItem('mud-admin-tab');sessionStorage.setItem('mud-signed-out','yes')}catch{}location.reload()}
  catch(e){el('admin-login-screen').classList.remove('hidden');el('login-error').textContent='Could not sign out. Retry or clear site data before leaving a shared device.';adminSigningOut=false}
 }
 document.addEventListener('DOMContentLoaded',()=>{el('retryAdminSession').onclick=()=>{const uid=service().currentAdminUid();if(uid)window.restoreAdminSession(uid)};el('verifyAdminIdentity').onclick=async()=>{const b=el('verifyAdminIdentity');b.disabled=true;try{await service().verifyOwner();b.hidden=true;window.showToast?.('Google account verified. You can now manage student accounts.')}catch(e){window.showToast?.(e.message||'Google verification failed. Retry.')}finally{b.disabled=false}}});
