@@ -215,22 +215,31 @@ button:active:not(:disabled){filter:brightness(.96)}
 body:has(.portal-modal[open]),body:has(#student-sidebar-wrapper:not(.hidden)){overflow:hidden}
 .portal-icon{flex:none;display:inline-block;vertical-align:middle;pointer-events:none}
 .portal-modal h2{font:600 clamp(27px,6vw,32px)/1.12 'Cormorant Garamond',Georgia,serif;color:rgb(var(--c-deep));text-wrap:balance}
-#signoutDialog p{font-size:14px;color:rgb(var(--c-muted));line-height:1.65;margin:12px 0 24px}
+#signoutDialog p,#ownerVerifyHint{font-size:14px;color:rgb(var(--c-muted));line-height:1.65;margin:12px 0 24px}
 .signout-icon{display:grid;place-items:center;border-radius:50%;height:48px;width:48px;background:rgb(var(--c-parchment));border:1px solid rgb(var(--c-border));color:rgb(var(--c-deep));margin-bottom:18px}
 .signout-icon .portal-icon{width:23px;height:23px}
 .signout-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .portal-modal button{cursor:pointer;min-height:46px;font-size:14px;font-weight:600;border-radius:10px}
 .portal-modal button:focus-visible{outline:2px solid rgb(var(--c-gold-dark));outline-offset:3px}
-#cancelSignout{background:transparent;border:1px solid rgb(var(--c-border));color:rgb(var(--c-deep))}
+#cancelSignout,#verifyStudentCancel{background:transparent;border:1px solid rgb(var(--c-border));color:rgb(var(--c-deep))}
 #cancelSignout:hover{background:rgb(var(--c-parchment))}
-#confirmSignout{color:rgb(var(--c-ivory));background:rgb(var(--c-deep))}
+#confirmSignout,#verifyStudentContinue{color:rgb(var(--c-ivory));background:rgb(var(--c-deep))}
 #confirmSignout:hover{background:rgb(var(--c-deep-soft))}
 #adminSignout{min-height:42px}
 @keyframes signInView{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){#signoutDialog[open]{animation:signInView .18s ease-out}}
 </style>
-</head>
+<style>#verifyStudentMessage:not(:empty){display:block;margin:0 0 16px;color:rgb(var(--c-deep));font-size:14px}.portal-modal button:disabled{opacity:.55}</style></head>
 <body class="bg-ivory text-ink font-sans antialiased min-h-screen flex flex-col">
+<dialog id="verifyStudentOwner" class="portal-modal" aria-labelledby="ownerVerifyTitle" aria-describedby="ownerVerifyHint">
+    <h2 id="ownerVerifyTitle">Verify your Google account</h2>
+    <p id="ownerVerifyHint">Choose the owner account to continue this student account action.</p>
+    <output id="verifyStudentMessage" aria-live="polite"></output>
+    <div class="signout-actions">
+        <button type="button" id="verifyStudentCancel">Cancel</button>
+        <button type="button" id="verifyStudentContinue" autofocus>Verify with Google</button>
+    </div>
+</dialog>
 <dialog id="signoutDialog" class="portal-modal" aria-labelledby="signoutTitle" aria-describedby="signoutHint">
   <div class="signout-icon"><svg aria-hidden="true" class="portal-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m6-13 5 5-5 5m5-5H9"/></svg></div>
   <h2 id="signoutTitle">Sign out of the admin portal?</h2>
@@ -1039,6 +1048,47 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
         const OWNER='markazululamahadramiyya@gmail.com';
 let adminRestoreTarget=null,adminLoginBusy=false,adminRestoring=false,adminSigningOut=false,adminSessionUID=null;
 function adminLoginError(e){const errors={'auth/popup-closed-by-user':'Sign-in cancelled. Choose your approved Google account to continue.','auth/popup-blocked':'Allow pop-ups for this site and try again.','auth/unauthorized-domain':'Add this domain in Firebase Authentication settings.','auth/operation-not-allowed':'Enable the Google provider in Firebase Authentication.','access-denied':'This Google account has no admin access. Choose another account or contact the owner.','permission-denied':'Access denied. Check the approved account and Firestore rules.'};el('login-error').textContent=errors[e.code]||'Could not verify your session. Check your connection and try again.'}
+let pendingOwnerVerification;
+function confirmOwnerForAccountAction() {
+    if (pendingOwnerVerification) return pendingOwnerVerification;
+    const dialog = el('verifyStudentOwner');
+    const proceed = el('verifyStudentContinue');
+    const cancel = el('verifyStudentCancel');
+    const message = el('verifyStudentMessage');
+    message.textContent = '';
+    pendingOwnerVerification = new Promise((resolve, reject) => {
+        let verified = false;
+        dialog.onclose = () => {
+            pendingOwnerVerification = null;
+            proceed.onclick = cancel.onclick = null;
+            if (verified) resolve();
+            else reject(Object.assign(new Error('Verification cancelled. You can try this action again.'), {code:'verification-cancelled'}));
+        };
+        cancel.onclick = () => dialog.close();
+        dialog.oncancel = event => { if (proceed.disabled) event.preventDefault(); };
+        proceed.onclick = async () => {
+            proceed.disabled = cancel.disabled = true;
+            try {
+                await service().verifyOwner();
+                verified = true;
+                el('verifyAdminIdentity').hidden = true;
+                dialog.close();
+            } catch (error) {
+                const messages = {
+                    'auth/popup-blocked':'Allow pop-ups for the admin site, then select Verify with Google.',
+                    'auth/popup-closed-by-user':'The Google window closed. Select Verify with Google to continue.',
+                    'auth/user-mismatch':'Choose the owner Google account you used to sign in.'
+                };
+                message.textContent = messages[error.code] || 'Verification could not finish. Check your connection and try again.';
+            } finally {
+                proceed.disabled = cancel.disabled = false;
+            }
+        };
+        dialog.showModal();
+    });
+    return pendingOwnerVerification;
+}
+
 function openAdminWorkspace(account){
  el('retryAdminSession').hidden=true;isUnlocked=true;adminSessionUID=account.uid||null;window.studentAccountOwner=account.owner;el('rosterImport').hidden=!account.owner;el('rosterTools').hidden=!account.owner;el('addStudentForm').hidden=!account.owner;el('accessTab').hidden=!account.owner;
  el('verifyAdminIdentity').hidden=!account.owner||!account.needsVerification;
@@ -1234,8 +1284,7 @@ function addAdminUpdate(){
             const wrap = document.getElementById('admin-pillars-list');
             wrap.innerHTML = (adminDraft.pillars || []).map((p, i) => `
                 <div class="p-3.5 rounded-lg border border-borderline bg-parchment/30 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                    <input type="text" value="${escapeHtml(p.num)}" oninput="adminDraft.pillars[${i}].num = this.value" class="sm:col-span-2 px-3 py-2 rounded border border-borderline bg-ivory text-xs" placeholder="01" />
-                    <input type="text" value="${escapeHtml(p.title)}" oninput="adminDraft.pillars[${i}].title = this.value" class="sm:col-span-4 px-3 py-2 rounded border border-borderline bg-ivory text-xs" placeholder="Title" />
+                    <input type="text" value="${escapeHtml(p.title)}" oninput="adminDraft.pillars[${i}].title = this.value" class="sm:col-span-6 px-3 py-2 rounded border border-borderline bg-ivory text-xs" placeholder="Title" />
                     <input type="text" value="${escapeHtml(p.desc)}" oninput="adminDraft.pillars[${i}].desc = this.value" class="sm:col-span-5 px-3 py-2 rounded border border-borderline bg-ivory text-xs" placeholder="Short description" />
                     <button type="button" onclick="adminDraft.pillars.splice(${i}, 1); renderAdminPillarsList();" class="sm:col-span-1 text-red-700 text-sm cursor-pointer">&times;</button>
                 </div>
@@ -1244,8 +1293,7 @@ function addAdminUpdate(){
 
         function addAdminPillar() {
             if (!Array.isArray(adminDraft.pillars)) adminDraft.pillars = [];
-            const n = String((adminDraft.pillars.length || 0) + 1).padStart(2, '0');
-            adminDraft.pillars.push({ num: n, title: 'New Pillar', desc: 'Description here.' });
+            adminDraft.pillars.push({ title: 'New Pillar', desc: 'Description here.' });
             renderAdminPillarsList();
         }
 
@@ -1808,7 +1856,7 @@ window.portalAPI={logout,currentAdminUid:()=>auth.currentUser?.uid||null,uploadT
   })
  },
  async addRoster(reg,student){return runTransaction(db,async tx=>{const r=ref('darsRoster',reg);if((await tx.get(r)).exists())throw Error('Register number is already used or retired.');tx.set(r,{student})})},
- async editRoster({reg,uid,student,profileData,archive,previousReg,finishRename,newReg,rosterDOB}){
+ async editRoster({reg,uid,student,profileData,archive,previousReg,finishRename,newReg,rosterDOB,rosterAddress}){
   return runTransaction(db,async tx=>{
    const rr=ref('darsRoster',reg),rs=await tx.get(rr),old=rs.data();if(!old||old.retired)throw Error('Roster changed. Refresh students.');
    const pr=uid?ref('darsStudents',uid):null,ps=pr?await tx.get(pr):null,p=ps?.data();
@@ -1819,20 +1867,38 @@ window.portalAPI={logout,currentAdminUid:()=>auth.currentUser?.uid||null,uploadT
     if(old.archived)throw Error('Restore this student before changing register number.');
     const nr=ref('darsRoster',newReg);if((await tx.get(nr)).exists())throw Error('New register number is already used or retired.');
     if(uid&&!p)throw Error('Student profile missing.');
-    tx.set(nr,{student:old.student,...(old.dob?{dob:old.dob}:{}),...(p?{renameFrom:reg}:{})});
+    tx.set(nr,{student:old.student,...(old.dob?{dob:old.dob}:{}),...(old.address?{address:old.address}:{}),...(p?{renameFrom:reg}:{})});
     tx.set(rr,{student:old.student,retired:true});if(pr)tx.update(pr,{reg:newReg,updatedAt:serverTimestamp()});return;
    }
    if(typeof archive==='boolean'){
     if(uid&&!p)throw Error('Student profile missing.');
-    tx.set(rr,{student:old.student,...(old.dob?{dob:old.dob}:{}),archived:archive});
+    tx.set(rr,{student:old.student,...(old.dob?{dob:old.dob}:{}),...(old.address?{address:old.address}:{}),archived:archive});
     if(pr)tx.update(pr,{archived:archive,updatedAt:serverTimestamp()});return;
    }
    if(old.archived)throw Error('Restore archived student before editing.');
-   const rosterPatch={};if(student&&student!==old.student)rosterPatch.student=student;if(typeof rosterDOB==="string"&&rosterDOB!==old.dob)rosterPatch.dob=rosterDOB;if(Object.keys(rosterPatch).length)tx.update(rr,rosterPatch);
+   const rosterPatch={};if(student&&student!==old.student)rosterPatch.student=student;if(typeof rosterDOB==="string"&&rosterDOB!==old.dob)rosterPatch.dob=rosterDOB;
+   if(typeof rosterAddress==='string' && rosterAddress!==(old.address||'')) rosterPatch.address=rosterAddress;
+   if(pr && old.address && profileData && 'address' in profileData && window.studentAccountOwner) rosterPatch.address=deleteField();
+   if(Object.keys(rosterPatch).length)tx.update(rr,rosterPatch);
    if(pr){if(!p&&!profileData)throw Error('Student profile missing.');tx.set(pr,{...(profileData||{}),student:student||old.student,reg,updatedAt:serverTimestamp()},{merge:true})}
   });
  },
- async manageStudent(data){const user=auth.currentUser;if(!user)throw Error('Sign in as owner.');const result=await user.getIdTokenResult();if(ownerNeedsVerification(result)){el('verifyAdminIdentity').hidden=false;throw Error('Verify your Google account using the top-bar button, then retry this action.')}const token=result.token;const r=await fetch('/api/student-account',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Account API unavailable. Deploy /api/student-account and configure the server credential.');return j},
+ async verifiedOwnerToken(){
+  const user=auth.currentUser;
+  if(!user || (user.email || '').toLowerCase() !== OWNER) throw Error('Only the owner can manage student logins.');
+  let result=await user.getIdTokenResult();
+  if(ownerNeedsVerification(result)){
+   el('verifyAdminIdentity').hidden=false;
+   await confirmOwnerForAccountAction();
+   if(auth.currentUser?.uid!==user.uid) throw Error('Owner account changed. Open Students & accounts and try again.');
+   result=await auth.currentUser.getIdTokenResult(true);
+   if(ownerNeedsVerification(result)) throw Error('Google verification is still required. Please try again.');
+  }
+  return result.token;
+ },
+ async manageStudent(data){
+  const token=await this.verifiedOwnerToken();
+  const r=await fetch('/api/student-account',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Account API unavailable. Deploy /api/student-account and configure the server credential.');return j},
  saveProfile:(uid,data)=>setDoc(ref('darsStudents',uid),{...data,updatedAt:serverTimestamp()},{merge:true}),
  async publishExam(draft){const batch=writeBatch(db);for(const g of draft.groups)batch.set(doc(db,'darsStudents',g.uid,'exams',draft.examId),{exam:draft.exam,date:draft.date,rows:g.rows,updatedAt:serverTimestamp()});await batch.commit()},
  async listRequests(){return (await getDocsFromServer(collection(db,'darsStudentRequests'))).docs.map(d=>({...d.data(),id:d.id}))},
@@ -2079,17 +2145,23 @@ function drawRoster(){
   const name=edit(form,'Student name','text',row.student,100);name.required=true;name.disabled=!owner;
   
   const dob=edit(form,'Real date of birth','date',effectiveDOB(row,p));dob.max=new Date().toISOString().slice(0,10);dob.disabled=!owner;
-  const course=edit(form,'Class / programme','text',p?.course,80);
+  const addressLabel=txt('label','Address',form);
+  const address=txt('textarea','',addressLabel);
+  address.value=p?.address ?? row.address ?? '';
+  address.maxLength=500;
+  address.rows=2;
+  address.autocomplete='off';
+  address.disabled=!p&&!owner;
   const noteLabel=txt('label','Personal update / attendance note',form),note=txt('textarea','',noteLabel);note.value=p?.note||'';note.maxLength=2000;
   txt('p','Initial/reset password = DDMMYYYY. Existing passwords remain unchanged unless you select reset. If a DOB was corrected after activation, reset only if the student needs the corrected DOB as their password.',form);
   const resetLabel=txt('label',' Reset existing password to DOB (only when necessary)',form),reset=txt('input','',resetLabel);reset.type='checkbox';reset.checked=false;reset.disabled=!owner||!p;resetLabel.hidden=!p;
-  if(owner)button(form,p?'Save details (keep password)':'Save name & DOB',async()=>{const student=nameValue(name);if(dob.value&&!validDOB(dob.value))throw Error('Enter a valid date.');if(p?.dob&&!dob.value)throw Error('Keep the existing date or enter a corrected date.');await service().editRoster({reg:row.reg,uid:p?.uid,student,rosterDOB:dob.value,...(p?{profileData:{dob:dob.value,course:course.value.trim(),note:note.value.trim()}}:{})});invalidateExam();await reloadRoster('Details saved; password unchanged')}).classList.add('secondary');
+  if(owner)button(form,p?'Save details (keep password)':'Save roster details',async()=>{const student=nameValue(name);if(dob.value&&!validDOB(dob.value))throw Error('Enter a valid date.');if(p?.dob&&!dob.value)throw Error('Keep the existing date or enter a corrected date.');await service().editRoster({reg:row.reg,uid:p?.uid,student,rosterDOB:dob.value,...(!p?{rosterAddress:address.value.trim()}:{}),...(p?{profileData:{dob:dob.value,address:address.value.trim(),note:note.value.trim()}}:{})});invalidateExam();await reloadRoster('Details saved; password unchanged')}).classList.add('secondary');
   if(owner&&p)button(form,'Check login account',async()=>{const j=await service().manageStudent({action:'check',reg:row.reg,uid:p.uid});status.textContent=j.available?'Firebase login exists and is enabled.':'Firebase login is not available. Review Authentication users.'}).classList.add('secondary');
   const save=txt('button',p?'Save student':'Activate login',form);save.type='submit';if(!p&&!owner){save.disabled=true;status.textContent='Only the owner can activate a login.'}
   form.onsubmit=e=>{e.preventDefault();if(!confirm((reset.checked||!p?'Create/reset login and ':'')+'save this student record?'))return;rosterTask(save,status,async()=>{
    const student=owner?nameValue(name):row.student;let uid=p?.uid;
    if(!validDOB(dob.value))throw Error('Enter the real date of birth first.');if(!uid||reset.checked){const result=await service().manageStudent({...(uid?{}:{action:'activate'}),reg:row.reg,student,dob:dob.value,uid:uid||'',reset:!uid||reset.checked});uid=result.uid}
-   const profileData={dob:dob.value,course:course.value.trim(),note:note.value.trim()};
+   const profileData={dob:dob.value,address:address.value.trim(),note:note.value.trim()};
    await service().editRoster({reg:row.reg,uid,student,profileData,...(owner?{rosterDOB:dob.value}:{})});invalidateExam();await reloadRoster('Student saved')
   })};
   if(owner){
@@ -2153,11 +2225,12 @@ el('activateReady').onclick=async()=>{if(bulkBusy)return;const btn=el('activateR
  }
  if(!ready.length){
   const missing=currentRoster(rs).filter(r=>!r.renameFrom&&!validDOB(r.dob)&&!ps.some(p=>p.reg===r.reg)).length;
-  out.textContent=missing?'No new logins are ready. '+missing+' still need a saved date of birth. Use Import / update roster or open a student and choose Save name & DOB.':'No new logins are ready. Existing profiles are skipped.';
+  out.textContent=missing?'No new logins are ready. '+missing+' still need a saved date of birth. Use Import / update roster or open a student and choose Save roster details.':'No new logins are ready. Existing profiles are skipped.';
   return;
  }
  if(!confirm('Create '+ready.length+' new logins using their DOB initially? Existing logins will not be reset.'))return;
- let done=0,fail=[];for(const r of ready){out.textContent='Activating '+(done+fail.length+1)+' of '+ready.length+'…';try{const result=await service().manageStudent({action:'activate',reg:r.reg,student:r.student,dob:r.dob,uid:'',reset:true});await service().editRoster({reg:r.reg,uid:result.uid,student:r.student,rosterDOB:r.dob,profileData:{dob:r.dob,course:'',note:''}});done++}catch(e){fail.push(r.reg+': '+e.message);if(/DARS_AUTH_SERVICE_ACCOUNT|verify owner login|Only the owner|permission/i.test(e.message))break}}
+ await service().verifiedOwnerToken();
+ let done=0,fail=[];for(const r of ready){out.textContent='Activating '+(done+fail.length+1)+' of '+ready.length+'…';try{const result=await service().manageStudent({action:'activate',reg:r.reg,student:r.student,dob:r.dob,uid:'',reset:true});await service().editRoster({reg:r.reg,uid:result.uid,student:r.student,rosterDOB:r.dob,profileData:{dob:r.dob,address:r.address||'',note:''}});done++}catch(e){fail.push(r.reg+': '+e.message);if(e.code==='verification-cancelled'||/DARS_AUTH_SERVICE_ACCOUNT|verification|verify owner login|Only the owner|permission/i.test(e.message))break}}
  invalidateExam();await reloadRoster('Bulk activation finished');out.textContent=done+' created. '+fail.length+' failed. '+fail.join(' | ');if(done+fail.length<ready.length)out.textContent+=' '+(ready.length-done-fail.length)+' not attempted.';
  }catch(e){out.textContent=e.message}finally{bulkBusy=false;btn.disabled=false}};
 function buildExamTemplate(roster){
