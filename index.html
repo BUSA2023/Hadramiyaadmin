@@ -229,7 +229,30 @@ body:has(.portal-modal[open]),body:has(#student-sidebar-wrapper:not(.hidden)){ov
 @keyframes signInView{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){#signoutDialog[open]{animation:signInView .18s ease-out}}
 </style>
-<style>#verifyStudentMessage:not(:empty){display:block;margin:0 0 16px;color:rgb(var(--c-deep));font-size:14px}.portal-modal button:disabled{opacity:.55}</style></head>
+<style>#verifyStudentMessage:not(:empty){display:block;margin:0 0 16px;color:rgb(var(--c-deep));font-size:14px}.portal-modal button:disabled{opacity:.55}</style><style>.academic:not(.hidden){display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.academic fieldset,.academic .pbox,.academic form,.academic input{min-width:0;max-width:100%}
+.academic .pbox{background:rgb(var(--c-ivory))}
+.academic .pbox h2{margin:0 0 12px}
+.academic .pbox .eyebrow{margin:0 0 6px}
+.academic .pbox .danger{background:#fff5f4;border:1px solid #edc8c6;color:#972b2e}
+.academic .pbox .danger:hover{background:#f5dddd}
+.academic .pbox button{min-height:40px;padding:9px 14px;cursor:pointer}
+.academic .pbox button:disabled{cursor:wait}
+.academic .pbox :is(.template-bar,.last-change){background:rgb(var(--c-parchment)/.65);padding:14px 16px;border:1px solid rgb(var(--c-border));border-radius:14px;margin:12px 0 18px;font-size:14px}
+.academic .pbox .template-bar p,.academic .pbox .last-change p{margin:4px 0}
+.academic .pbox .default-days{max-width:180px}
+.academic .record-tools,.academic .review-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0;font-size:14px}
+.academic .record-tools label,.academic .review-head strong{flex:1 1 190px}
+.academic .pbox .academic-list{max-height:60vh;overflow:auto;padding:0 6px;scrollbar-width:thin}
+.academic .select-row{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+.academic .select-row input[type=checkbox]{width:18px;height:18px;accent-color:rgb(var(--c-deep));margin-top:16px}
+.academic .pbox summary small{margin:4px 0 0;font-weight:400;line-height:1.4}
+.academic .pbox .edit-body{margin-top:12px}
+.academic .pbox .subject-line{display:grid;grid-template-columns:minmax(100px,2fr) 1fr 1fr auto;align-items:end;gap:8px}
+.academic .pbox .subject-line button{margin:0 0 10px}
+.academic .pbox .saved-status,.academic .pbox .academic-status{color:rgb(var(--c-deep))}
+@media(max-width:660px){.academic .pbox .subject-line{grid-template-columns:1fr 1fr}.academic .subject-line label:first-child{grid-column:1/-1}.academic .pbox .subject-line button{grid-column:1/-1}.academic .pbox .academic-list{padding:0 2px}.academic .pbox button{margin-right:4px}}
+</style></head>
 <body class="bg-ivory text-ink font-sans antialiased min-h-screen flex flex-col">
 <dialog id="verifyStudentOwner" class="portal-modal" aria-labelledby="ownerVerifyTitle" aria-describedby="ownerVerifyHint">
     <h2 id="ownerVerifyTitle">Verify your Google account</h2>
@@ -283,7 +306,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script>
 function finishAuthCheck(){document.documentElement.removeAttribute('data-auth-pending');clearTimeout(window.authWaitTimer)}
 function connectionDelayed(){if(document.documentElement.hasAttribute('data-auth-pending')){document.getElementById('authWaitLabel').textContent='Still connecting. Check your internet connection and retry.';document.getElementById('authRetry').hidden=false}}
-try{const tab=sessionStorage.getItem('mud-admin-tab');const label={studentmanage:'Students & accounts',exams:'Exam results',requests:'Student requests',admissions:'Admissions',inquiries:'Inquiries',overview:'Overview',student:'Notices & study materials',updates:'Highlights & updates',gallery:'Gallery',general:'Home & theme',usthad:'Usthad profile'}[tab];if(typeof label==='string')document.getElementById('authWaitLabel').textContent=label+'…'}catch{}
+try{const tab=sessionStorage.getItem('mud-admin-tab');const label={studentmanage:'Students & accounts',exams:'Exam results',attendance:'Attendance',requests:'Student requests',admissions:'Admissions',inquiries:'Inquiries',overview:'Overview',student:'Notices & timetable',updates:'Highlights & updates',gallery:'Gallery',general:'Home & theme',usthad:'Usthad profile'}[tab];if(typeof label==='string')document.getElementById('authWaitLabel').textContent=label+'…'}catch{}
 window.authWaitTimer=setTimeout(connectionDelayed,12000);
 </script>
 <div id="admin-login-screen" class="flex-1 flex items-center justify-center p-5 bg-parchment/60">
@@ -345,7 +368,7 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
         <!-- Main Layout: Sidebar + Editor Panels -->
         <div id="admin-workspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
             <!-- Sidebar Tabs -->
-<aside id="campusSide" class="lg:col-span-3 min-w-0"><div class="campus-menu-bar"><button type="button" id="campusMenuToggle" aria-controls="campusNav" aria-expanded="false">☰ &nbsp; Menu</button><strong id="mobileSection">Overview</strong></div><div id="campusNav"><label for="navSearch" class="sr-only">Find a tool</label><input id="navSearch" type="search" placeholder="Search tools…" autocomplete="off"><div class="campus-nav-group"><p class="nav-group-label">Workspace</p><button type="button" data-tab="overview" onclick="switchAdminTab('overview')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▦</span><span>Overview</span></button><button type="button" data-tab="studentmanage" onclick="switchAdminTab('studentmanage')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">♙</span><span>Students & accounts</span></button><button type="button" data-tab="exams" onclick="switchAdminTab('exams')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▤</span><span>Exam results</span></button><button type="button" data-tab="requests" onclick="switchAdminTab('requests')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">✉</span><span>Student requests</span></button><button type="button" data-tab="admissions" onclick="switchAdminTab('admissions')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">＋</span><span>Admissions</span><span class="nav-count" id="newCount">0</span></button><button type="button" data-tab="inquiries" onclick="switchAdminTab('inquiries')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">✉</span><span>Inquiries</span><span class="nav-count" id="inquiries-count-badge">0</span></button></div><div class="campus-nav-group"><p class="nav-group-label">Website content</p><button type="button" data-tab="general" onclick="switchAdminTab('general')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home & theme</span></button><button type="button" data-tab="updates" onclick="switchAdminTab('updates')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">◈</span><span>Highlights & updates</span></button><button type="button" data-tab="about" onclick="switchAdminTab('about')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">≡</span><span>About · vision · mission</span></button><button type="button" data-tab="usthad" onclick="switchAdminTab('usthad')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">♙</span><span>Usthad profile</span></button><button type="button" data-tab="programs" onclick="switchAdminTab('programs')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▤</span><span>Programmes</span></button><button type="button" data-tab="events" onclick="switchAdminTab('events')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▦</span><span>Events</span></button><button type="button" data-tab="gallery" onclick="switchAdminTab('gallery')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▧</span><span>Gallery</span></button><button type="button" data-tab="contact" onclick="switchAdminTab('contact')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">↗</span><span>Contact & social links</span></button><button type="button" data-tab="student" onclick="switchAdminTab('student')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▤</span><span>Notices & study materials</span></button></div><div class="campus-nav-group"><p class="nav-group-label">Administration</p><button type="button" data-tab="records" onclick="switchAdminTab('records')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▤</span><span>Individual marks (advanced)</span></button><button type="button" hidden id="accessTab" data-tab="access" onclick="switchAdminTab('access')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">⚙</span><span>Admin accounts</span></button></div><details class="campus-backup"><summary>Website backup & reset</summary><div class="pt-4 mt-4 border-t border-borderline space-y-2">
+<aside id="campusSide" class="lg:col-span-3 min-w-0"><div class="campus-menu-bar"><button type="button" id="campusMenuToggle" aria-controls="campusNav" aria-expanded="false">☰ &nbsp; Menu</button><strong id="mobileSection">Overview</strong></div><div id="campusNav"><label for="navSearch" class="sr-only">Find a tool</label><input id="navSearch" type="search" placeholder="Search tools…" autocomplete="off"><div class="campus-nav-group"><p class="nav-group-label">Workspace</p><button type="button" data-tab="overview" onclick="switchAdminTab('overview')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▦</span><span>Overview</span></button><button type="button" data-tab="studentmanage" onclick="switchAdminTab('studentmanage')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">♙</span><span>Students & accounts</span></button><button type="button" data-tab="exams" onclick="switchAdminTab('exams')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▤</span><span>Exam results</span></button><button type="button" data-tab="attendance" onclick="switchAdminTab('attendance')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▦</span><span>Attendance</span></button><button type="button" data-tab="requests"  onclick="switchAdminTab('requests')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">✉</span><span>Student requests</span></button><button type="button" data-tab="admissions" onclick="switchAdminTab('admissions')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">＋</span><span>Admissions</span><span class="nav-count" id="newCount">0</span></button><button type="button" data-tab="inquiries" onclick="switchAdminTab('inquiries')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">✉</span><span>Inquiries</span><span class="nav-count" id="inquiries-count-badge">0</span></button></div><div class="campus-nav-group"><p class="nav-group-label">Website content</p><button type="button" data-tab="general" onclick="switchAdminTab('general')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home & theme</span></button><button type="button" data-tab="updates" onclick="switchAdminTab('updates')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">◈</span><span>Highlights & updates</span></button><button type="button" data-tab="about" onclick="switchAdminTab('about')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">≡</span><span>About · vision · mission</span></button><button type="button" data-tab="usthad" onclick="switchAdminTab('usthad')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">♙</span><span>Usthad profile</span></button><button type="button" data-tab="programs" onclick="switchAdminTab('programs')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▤</span><span>Programmes</span></button><button type="button" data-tab="events" onclick="switchAdminTab('events')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▦</span><span>Events</span></button><button type="button" data-tab="gallery" onclick="switchAdminTab('gallery')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▧</span><span>Gallery</span></button><button type="button" data-tab="contact" onclick="switchAdminTab('contact')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">↗</span><span>Contact & social links</span></button><button type="button" data-tab="student" onclick="switchAdminTab('student')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▤</span><span>Notices & timetable</span></button></div><div class="campus-nav-group"><p class="nav-group-label">Administration</p><button type="button" data-tab="records" onclick="switchAdminTab('records')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">▤</span><span>Individual marks (advanced)</span></button><button type="button" hidden id="accessTab" data-tab="access" onclick="switchAdminTab('access')" class="tab-btn campus-nav"><span class="nav-icon" aria-hidden="true">⚙</span><span>Admin accounts</span></button></div><details class="campus-backup"><summary>Website backup & reset</summary><div class="pt-4 mt-4 border-t border-borderline space-y-2">
                     <button type="button" onclick="exportBackupJson()" class="w-full px-4 py-2.5 rounded-md border border-gold/50 bg-parchment/60 text-ink text-[11px] uppercase tracking-[0.14em] hover:bg-gold hover:text-ivory transition-colors cursor-pointer">
                         Download Backup (.json)
                     </button>
@@ -367,9 +390,10 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
  <div class="campus-stats"><button type="button" onclick="switchAdminTab('studentmanage')"><span>Current students</span><strong id="overviewStudents">—</strong><small>Manage roster →</small></button><button type="button" onclick="switchAdminTab('studentmanage')"><span>Activated profiles</span><strong id="overviewActive">—</strong><small>Manage logins →</small></button><button type="button" onclick="switchAdminTab('admissions')"><span>New admissions</span><strong id="overviewAdmissions">—</strong><small>Open inbox →</small></button><button type="button" onclick="switchAdminTab('requests')"><span>Pending requests</span><strong id="overviewRequests">—</strong><small>Review requests →</small></button></div>
  <h2 class="campus-h2">Quick actions</h2><div class="campus-actions">
  <button type="button" onclick="switchAdminTab('studentmanage')"><span>♙</span><strong>Manage students</strong><small>Names, DOB, accounts and roster import</small></button>
- <button type="button" onclick="switchAdminTab('exams')"><span>▤</span><strong>Publish exam results</strong><small>Download template, upload and validate Excel</small></button>
+ <button type="button" onclick="switchAdminTab('exams')"><span>▤</span><strong>Exam results</strong><small>Upload marks or edit published results</small></button>
+ <button type="button" onclick="switchAdminTab('attendance')"><span>▦</span><strong>Attendance</strong><small>Manage working days and monthly attendance</small></button>
  <button type="button" onclick="switchAdminTab('updates')"><span>◈</span><strong>Update highlights</strong><small>Publish a notice, image or banner</small></button>
- <button type="button" onclick="switchAdminTab('student')"><span>≡</span><strong>Notices & materials</strong><small>Manage academic links and resources</small></button>
+ <button type="button" onclick="switchAdminTab('student')"><span>≡</span><strong>Notices & timetable</strong><small>Edit student notices and class times</small></button>
  <button type="button" onclick="switchAdminTab('usthad')"><span>♙</span><strong>Usthad profile</strong><small>Edit profile and photographs</small></button>
  <button type="button" onclick="switchAdminTab('general')"><span>⌂</span><strong>Website design</strong><small>Home, logo, theme and branding</small></button>
  </div><output id="overviewStatus" aria-live="polite"></output></div>
@@ -705,8 +729,8 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                 <!-- TAB 10: STUDENT PORTAL SIDEBAR CONTENT -->
                 <div id="tab-student" class="admin-panel hidden space-y-6">
                     <div class="border-b border-borderline pb-2">
-                        <h3 class="font-serif text-2xl font-semibold text-deep">Notices, timetable &amp; study materials</h3>
-                        <p class="text-xs text-muted">Update student resources, then click Save &amp; Publish.</p><div class="material-jumps"><button type="button" onclick="document.getElementById('admin-notice-section').scrollIntoView({block:'start',behavior:'smooth'})">Notices</button><button type="button" onclick="document.getElementById('admin-schedule-section').scrollIntoView({block:'start',behavior:'smooth'})">Timetable</button><button type="button" onclick="document.getElementById('admin-material-section').scrollIntoView({block:'start',behavior:'smooth'})">Study materials</button></div>
+                        <h3 class="font-serif text-2xl font-semibold text-deep">Notices &amp; timetable</h3>
+                        <p class="text-xs text-muted">Update student notices and the timetable, then click Save &amp; Publish.</p><div class="material-jumps"><button type="button" onclick="document.getElementById('admin-notice-section').scrollIntoView({block:'start',behavior:'smooth'})">Notices</button><button type="button" onclick="document.getElementById('admin-schedule-section').scrollIntoView({block:'start',behavior:'smooth'})">Timetable</button></div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -742,14 +766,7 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                         <div id="admin-sp-schedule-list" class="space-y-2.5"></div>
                     </div>
 
-                    <!-- Study Resources / Kitab Links -->
-                    <div id="admin-material-section" class="pt-4 border-t border-borderline space-y-3 material-section">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs uppercase tracking-[0.16em] text-gold-dark font-semibold">Study Resources &amp; Kitab Materials</span>
-                            <button type="button" onclick="addStudentResource()" class="px-3 py-1 rounded bg-deep text-ivory text-[10px] uppercase tracking-[0.14em] hover:bg-gold cursor-pointer">+ Add Resource</button>
-                        </div>
-                        <div id="admin-sp-resources-list" class="space-y-2.5"></div>
-                    </div>
+
                 </div>
 
             <div id="tab-admissions" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Applications</p><h2>Admissions inbox</h2><label>Filter by status<select id="filter"><option>All</option><option>New</option><option>Reviewing</option><option>Accepted</option><option>Declined</option></select></label><output id="inboxMsg"></output><div id="applications"></div></div></div>
@@ -761,7 +778,33 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
 <button id="discardRosterImport" class="secondary" type="button">Discard preview</button></div></details>
 <details><summary>Activate accounts in bulk</summary><p>Create only new accounts for students with a valid DOB. Existing profiles and logins will be skipped, never reset.</p><button id="activateReady" type="button">Activate ready students</button><output id="bulkActivationStatus" aria-live="polite"></output></details></div>
 <output id="rosterMsg" aria-live="polite"></output><div class="roster-filters"><label>Search student<input id="rosterSearch" type="search" placeholder="Name or register number"></label><label>Status<select id="rosterFilter"><option value="active">All current</option><option value="activated">Activated</option><option value="ready">Ready to activate</option><option value="missing">Missing DOB</option><option value="archived">Archived</option><option value="all">All records</option></select></label></div><div id="rosterList"></div></div></div>
-<div id="tab-exams" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Academic management</p><h2>Exam results</h2><button type="button" id="downloadExamTemplate" class="secondary">↓ Download current Excel template</button><output id="templateStatus"></output><p>One Excel workbook for the entire student roster. Enter each student’s actual subject names in the Results sheet, one row per subject. Leave unused subject rows blank. A complete roster is required before publishing. Use a new exam ID for each examination; reuse an ID only to correct that exam.</p><form id="examImport"><div class="pfields"><label>Exam ID<input name="examId" required pattern="[A-Za-z0-9_\-]{1,64}" placeholder="2026-annual" autocomplete="off"></label><label>Exam name<input name="examName" maxlength="100" required placeholder="Annual Examination 2026"></label><label>Exam date (optional)<input name="date" type="date"></label></div><label>Excel result file (.xlsx)<input id="examFile" required type="file" accept=".xlsx"></label><button>Validate all students &amp; preview</button><output aria-live="polite"></output></form><div id="examPreview" aria-live="polite"></div><button id="publishExam" disabled>Publish verified results</button><output id="examStatus"></output></div></div>
+<div id="tab-exams" class="admin-panel hidden academic">
+ <div class="pbox"><p class="eyebrow">Academic records</p><h2>Exam results</h2>
+ <fieldset><form autocomplete="off"><div class="pfields"><label>Exam ID<input name="examId" required maxlength="64" autocomplete="off" placeholder="2026-annual"></label><label>Exam name<input name="examName" maxlength="100" required placeholder="Annual Examination 2026"></label><label>Exam date (optional)<input name="date" type="date"></label></div>
+ <div class="template-bar"><strong>Excel template</strong><p>Rename Subject 1 in row 6 and add more subjects across that row. Enter maximum marks in row 7 and scores below. The portal hides percentages until all maximum marks are positive.</p>
+ 
+ <button type="button" class="template secondary">Download Excel template</button></div>
+ <label>Excel file (.xlsx)<input required type="file" accept=".xlsx" id="examsFile"></label>
+ <p>Include any active students. Blank numeric cells count as zero. Remove a row or uncheck a student to keep their record unchanged. Reuse an exam ID only to replace the selected students’ results for that exam.</p>
+ <button>Preview Excel</button><button type="button" class="manual secondary">Enter manually</button><button class="clear-file secondary" type="button">Clear file</button></form>
+ <output class="academic-status" role="status"></output><div class="draft"></div><button class="confirm-publish" type="button" hidden>Publish selected</button></fieldset></div>
+ <div class="pbox"><fieldset class="manage"><div class="campus-section-head"><h2>Published results</h2><button class="secondary refresh-list" type="button">Refresh</button></div>
+ <p>Open a record to edit or delete it. Undo restores the previous version for the selected exam. Excel files stay on your device.</p>
+ <output role="status" class="saved-status"></output><select class="saved-select" aria-label="Choose a saved exam" hidden></select><div class="published"></div>
+ </fieldset></div></div><div id="tab-attendance" class="admin-panel hidden academic">
+ <div class="pbox"><p class="eyebrow">Academic records</p><h2>Monthly attendance</h2>
+ <fieldset><form autocomplete="off"><label>Attendance month<input required name="month" type="month" pattern="[0-9]{4}-(0[1-9]|1[0-2])" placeholder="YYYY-MM"></label>
+ <div class="template-bar"><strong>Excel template</strong><p>Set working days once before downloading, or enter them in each row. Fill in days present. The portal calculates absences and attendance percentages.</p>
+ <label>Working days for new rows<input class="default-days" type="number" min="0" max="31" placeholder="0"></label>
+ <button type="button" class="template secondary">Download Excel template</button></div>
+ <label>Excel file (.xlsx)<input required type="file" accept=".xlsx" id="attendanceFile"></label>
+ <p>Include any active students. Blank numeric cells count as zero. Remove a row or uncheck a student to keep their record unchanged. Each month is saved separately.</p>
+ <button>Preview Excel</button><button type="button" class="manual secondary">Enter manually</button><button class="clear-file secondary" type="button">Clear file</button></form>
+ <output class="academic-status" role="status"></output><div class="draft"></div><button class="confirm-publish" type="button" hidden>Publish selected</button></fieldset></div>
+ <div class="pbox"><fieldset class="manage"><div class="campus-section-head"><h2>Published attendance</h2><button class="secondary refresh-list" type="button">Refresh</button></div>
+ <p>Open a record to edit or delete it. Undo restores the previous version for the selected month. Excel files stay on your device.</p>
+ <output role="status" class="saved-status"></output><select class="saved-select" aria-label="Choose a saved month" hidden></select><div class="published"></div>
+ </fieldset></div></div>
 <div id="tab-requests" class="admin-panel hidden"><div class="pbox"><p class="eyebrow">Private student requests</p><h2>Student request inbox</h2><label>Filter<select id="studentRequestFilter"><option value="all">All requests</option><option value="photo">Photo changes</option><option value="condonation">Condonation</option><option value="problem">Problem reports</option></select></label><button id="refreshRequests" class="secondary">Refresh requests</button><output id="requestMsg"></output><div id="adminRequests"></div></div></div>
 <div id="tab-records" class="admin-panel hidden"><form id="record" class="pbox"><p class="eyebrow">Private records</p><h2>Individual record (legacy)</h2>
 <details><summary>Set up register number login</summary><section>
@@ -815,7 +858,7 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                 logoUrl: 'https://raw.githubusercontent.com/BUSA2023/Hadraiya/refs/heads/main/file_000000007cc08211be292d575072aa54.png',
                 heroImageUrl: '',
                 heroEyebrow: "",
-                heroTitle: "MARKAZUL ULAMA DARS CHENKKALANGADI",
+                heroTitle: "MARKAZUL ULAMA DARS CHENAKKALANGADI",
                 heroTagline: "Preserving Tradition. Nurturing Character. Shaping Tomorrow.",
                 heroDesc: "A premier center for classical Islamic sciences and holistic Dars education in Malappuram. Guided by Kerala’s rich scholarly heritage, we empower students with authentic sacred knowledge, Qur’anic wisdom, and refined Adab to serve the community with integrity.",
                 heroBtnPrimary: 'Explore Programs',
@@ -825,7 +868,7 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                 updatesHeading: 'New Updates & Highlights',
                 marqueeSpeed: 4,
                 updates: [
-                    { tag: 'Admission', date: 'Open Soon', title: 'New Academic Year Dars Admissions — Chenakkalangadi', imageUrl: '' },
+                    { tag: 'Admission', date: 'Opening soon', title: 'New Academic Year Dars Admissions — Chenakkalangadi', imageUrl: '' },
                     { tag: 'Majlis', date: 'Regular', title: 'Weekly Spiritual Gathering & Scholarly Discourse', imageUrl: '' },
                     { tag: 'Students', date: 'Campus Life', title: 'Annual Literary & Islamic Quiz Assembly', imageUrl: '' }
                 ],
@@ -879,10 +922,10 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                 studentPortal: {
                     title: 'Student Portal',
                     academicTerm: 'Academic Year 2026–2027 · 1448 AH',
-                    welcomeNote: 'Assalamu Alaikum! Check daily Dars schedules, examination updates, and study resources updated by the administration.',
+                    welcomeNote: 'Assalamu Alaikum! Check your timetable, notices, exam results and monthly attendance.',
                     notices: [
                         { tag: 'Important', date: 'Updated', text: 'Regular Dars sessions resume after Maghrib prayer in the main hall.' },
-                        { tag: 'Exam', date: 'Upcoming', text: 'Mid-term Kitab oral and written assessments schedule will be posted shortly.' }
+                        { tag: 'Exam', date: 'Upcoming', text: 'The schedule for the midterm oral and written Kitab assessments will be posted shortly.' }
                     ],
                     schedule: [
                         { time: '06:30 AM', subject: 'Fathul Mueen & Fiqh Studies', detail: 'Morning Dars Session' },
@@ -942,7 +985,11 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                     merged.updatesHeading = defaults.updatesHeading;
                 }
             }
-            for(const u of merged.usthads)if(u.photoUrl==='usthad.jpg')u.photoUrl='https://raw.githubusercontent.com/BUSA2023/Hadraiya/main/usthad.jpg'; delete merged.adminPasscode;
+            for(const u of merged.usthads)if(u.photoUrl==='usthad.jpg')u.photoUrl='https://raw.githubusercontent.com/BUSA2023/Hadraiya/main/usthad.jpg'; for(const key of ['heroTitle','brandSub','footerOrg','heroDesc']){
+                if(typeof merged[key]==='string')merged[key]=merged[key].replace(/\bc(?:h)?ena?kk?ala?ngadi\b/gi,m=>m===m.toUpperCase()?'CHENAKKALANGADI':'Chenakkalangadi');
+            }
+            if(merged.studentPortal.welcomeNote?.includes?.('study resources updated by the administration'))merged.studentPortal.welcomeNote=defaults.studentPortal.welcomeNote;
+            delete merged.adminPasscode;
             if(!/^https:\/\//i.test(merged.publicSiteUrl||'')) merged.publicSiteUrl='https://hadraiya.vercel.app/';
             return merged;
         }
@@ -1136,6 +1183,7 @@ const siteTabs=new Set(['general','updates','about','usthad','programs','events'
 function switchAdminTab(tabId) {
  const panel=document.getElementById('tab-'+tabId),tab=document.querySelector('.campus-nav[data-tab="'+tabId+'"]');if(!panel||!tab||tab.hidden)return;
  document.querySelectorAll('.admin-panel').forEach(p=>p.classList.add('hidden'));
+ if(tabId==='exams'||tabId==='attendance')panels.get(tabId)?.open();
  if(tabId==='studentmanage')reloadRoster();if(tabId==='requests')reloadRequests();if(tabId==='overview')loadOverview();
  panel.classList.remove('hidden','panel-enter');void panel.offsetWidth;panel.classList.add('panel-enter');
  document.querySelectorAll('.campus-nav').forEach(btn=>{btn.classList.toggle('active',btn===tab);if(btn===tab)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')});
@@ -1514,17 +1562,7 @@ function addAdminUpdate(){
                 `).join('') : `<p class="text-xs text-muted italic">No schedule items yet.</p>`;
             }
 
-            const resWrap = document.getElementById('admin-sp-resources-list');
-            if (resWrap) {
-                resWrap.innerHTML = sp.resources.length ? sp.resources.map((r, i) => `
-                    <div class="p-3.5 rounded-lg border border-borderline bg-parchment/30 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-                        <input type="text" value="${escapeHtml(r.category)}" oninput="adminDraft.studentPortal.resources[${i}].category = this.value" placeholder="Category" class="sm:col-span-3 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
-                        <input type="text" value="${escapeHtml(r.title)}" oninput="adminDraft.studentPortal.resources[${i}].title = this.value" placeholder="Resource Title" class="sm:col-span-4 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
-                        <input type="url" value="${escapeHtml(r.url)}" oninput="adminDraft.studentPortal.resources[${i}].url = this.value" placeholder="Link URL (optional)" class="sm:col-span-4 px-2.5 py-2 rounded border border-borderline bg-ivory text-xs" />
-                        <button type="button" onclick="adminDraft.studentPortal.resources.splice(${i}, 1); renderAdminStudentPortalLists();" class="sm:col-span-1 text-red-700 text-sm cursor-pointer">&times;</button>
-                    </div>
-                `).join('') : `<p class="text-xs text-muted italic">No study resources yet.</p>`;
-            }
+
         }
 
         function addStudentNotice() {
@@ -1536,12 +1574,6 @@ function addAdminUpdate(){
         function addStudentSchedule() {
             const sp = ensureStudentPortalObj();
             sp.schedule.push({ time: '08:00 AM', subject: 'Classical Kitab Study', detail: 'Main Hall' });
-            renderAdminStudentPortalLists();
-        }
-
-        function addStudentResource() {
-            const sp = ensureStudentPortalObj();
-            sp.resources.push({ category: 'Notes', title: 'New Study Material', url: '' });
             renderAdminStudentPortalLists();
         }
 
@@ -1773,7 +1805,7 @@ rec.onsubmit=e=>{e.preventDefault();if(!loaded||loaded!==fields.uid.value)return
  const data={};for(const k of ['student','reg','course','exam','note'])data[k]=fields[k].value.trim();
  data.rows=fields.marks.value.split(/\n/).filter(s=>s.trim()).map((line,i)=>{
  const parts=line.split('|').map(v=>v.trim()),[subject,a,b]=parts,score=Number(a),max=Number(b);
- if(parts.length!==3||!subject||!a||!b||!Number.isFinite(score)||!Number.isFinite(max)||score<0||max<=0||score>max)throw Error('Check marks on line '+(i+1)+'. Use Subject | score | maximum.');
+ if(parts.length!==3||!subject||!Number.isFinite(score)||!Number.isFinite(max)||score<0||max<0||(max>0&&score>max))throw Error('Check marks on line '+(i+1)+'. Use Subject | score | maximum.');
  return {subject,score,max}});
  await service().publish(loaded,data);msg(el('editor'),'Student record published.');
  })};
@@ -1900,7 +1932,83 @@ window.portalAPI={logout,currentAdminUid:()=>auth.currentUser?.uid||null,uploadT
   const token=await this.verifiedOwnerToken();
   const r=await fetch('/api/student-account',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Account API unavailable. Deploy /api/student-account and configure the server credential.');return j},
  saveProfile:(uid,data)=>setDoc(ref('darsStudents',uid),{...data,updatedAt:serverTimestamp()},{merge:true}),
- async publishExam(draft){const batch=writeBatch(db);for(const g of draft.groups)batch.set(doc(db,'darsStudents',g.uid,'exams',draft.examId),{exam:draft.exam,date:draft.date,rows:g.rows,updatedAt:serverTimestamp()});await batch.commit()},
+// Private per-student records. Each exam or month has an independent undo stack.
+ async academicData(kind){
+  const [students,heads]=await Promise.all([this.listStudents(),getDocsFromServer(collection(db,'darsChanges',kind,'heads'))]);
+  const groups=new Map();
+  function group(key){
+   if(!groups.has(key))groups.set(key,{key,items:[],head:null});
+   return groups.get(key);
+  }
+  heads.docs.forEach(d=>group(d.id).head=d.data());
+  for(let i=0;i<students.length;i+=12){
+   await Promise.all(students.slice(i,i+12).map(async p=>{
+    const docs=await getDocsFromServer(collection(db,'darsStudents',p.uid,kind));
+    const add=(key,value)=>group(key).items.push({uid:p.uid,student:p.student||'',reg:p.reg||'',value});
+    docs.docs.forEach(d=>add(d.id,d.data()));
+    if(kind==='exams'&&p.exam&&p.rows?.length)add('~profile',{exam:p.exam,rows:p.rows});
+   }));
+  }
+  return [...groups.values()].map(g=>({...g,items:g.items.sort((a,b)=>a.reg.localeCompare(b.reg))}));
+ },
+ async academicWrite(kind,key,head,changes,source){
+  if(!changes.length||changes.length>400)throw Error('Select between 1 and 400 students.');
+  const legacy=key==='~profile';
+  const pointer=doc(db,'darsChanges',kind,'heads',key),entry=doc(collection(db,'darsChanges',kind,'entries'));
+  const targets=changes.map(c=>legacy?ref('darsStudents',c.uid):doc(db,'darsStudents',c.uid,kind,key));
+  const people=changes.map(c=>ref('darsStudents',c.uid));
+  const conflict=()=>{throw Error('Records changed. Refresh and review the latest values before saving.')};
+  return runTransaction(db,async tx=>{
+   const current=(await tx.get(pointer)).data()||null;
+   if(current?.id!==head?.id)conflict();
+   const snapshots=await Promise.all(targets.map(r=>tx.get(r)));
+   const profiles=legacy?snapshots:await Promise.all(people.map(r=>tx.get(r)));
+   const backup=[];
+   for(const [i,c] of changes.entries()){
+    const p=profiles[i].data(),d=snapshots[i].data();
+    if(!p||(p.reg||'')!==c.reg||(!c.existing&&c.value&&p.archived))conflict();
+    const prior=legacy?(d.exam&&d.rows?.length?{exam:d.exam,rows:d.rows}:null):d||null;
+    if(!sameAcademicData(prior,c.existing))conflict();
+    backup.push({uid:c.uid,prior,removed:!c.value,...(legacy?{after:c.value?{exam:c.value.exam,rows:c.value.rows}:null}:{})});
+   }
+   const parts=academicChunks(backup);
+   tx.set(entry,{key,previous:current,parts:parts.length});
+   parts.forEach((rows,i)=>tx.set(doc(entry,'previous',String(i)),{rows}));
+   tx.set(pointer,{id:entry.id,source,count:changes.length,at:serverTimestamp()});
+   changes.forEach((c,i)=>{
+    if(legacy)tx.update(targets[i],{exam:c.value?.exam||deleteField(),rows:c.value?.rows||deleteField(),updatedAt:serverTimestamp()});
+    else if(!c.value)tx.delete(targets[i]);
+    else tx.set(targets[i],{...c.value,version:entry.id,updatedAt:serverTimestamp()});
+   });
+  });
+ },
+ async academicUndo(kind,key,head){
+  const pointer=doc(db,'darsChanges',kind,'heads',key),entry=doc(db,'darsChanges',kind,'entries',head.id);
+  return runTransaction(db,async tx=>{
+   const current=(await tx.get(pointer)).data();
+   if(current?.id!==head.id)throw Error('A newer change exists. Refresh first.');
+   const info=(await tx.get(entry)).data();
+   if(!info||info.key!==key)throw Error('Restore information unavailable.');
+   const refs=Array.from({length:info.parts},(_,i)=>doc(entry,'previous',String(i)));
+   const rows=(await Promise.all(refs.map(r=>tx.get(r)))).flatMap(d=>d.data().rows);
+   if(rows.length!==current.count)throw Error('Incomplete restore information.');
+   const legacy=key==='~profile';
+   const targets=rows.map(r=>legacy?ref('darsStudents',r.uid):doc(db,'darsStudents',r.uid,kind,key));
+   const snaps=await Promise.all(targets.map(r=>tx.get(r)));
+   const students=legacy?snaps:await Promise.all(rows.map(r=>tx.get(ref('darsStudents',r.uid))));
+   rows.forEach((r,i)=>{
+    const d=snaps[i].data();
+    if(!students[i].exists()||(legacy?!sameAcademicData(d.exam&&d.rows?.length?{exam:d.exam,rows:d.rows}:null,r.after):r.removed?!!d:d?.version!==head.id))
+     throw Error('Records have changed since this update. Refresh and edit them individually.');
+    if(legacy)tx.update(targets[i],{exam:r.prior?.exam||deleteField(),rows:r.prior?.rows||deleteField(),updatedAt:serverTimestamp()});
+    else if(r.prior)tx.set(targets[i],r.prior);
+    else tx.delete(targets[i]);
+   });
+   if(info.previous)tx.set(pointer,info.previous);else tx.delete(pointer);
+   refs.forEach(r=>tx.delete(r));tx.delete(entry);
+  });
+ },
+
  async listRequests(){return (await getDocsFromServer(collection(db,'darsStudentRequests'))).docs.map(d=>({...d.data(),id:d.id}))},
  async reviewRequest(id,status,reply){await runTransaction(db,async tx=>{const req=ref('darsStudentRequests',id),snap=await tx.get(req),r=snap.data();if(!r||r.status!=='Pending')throw Error('This request was already reviewed.');if(r.kind==='photo'&&status==='Approved'){const profile=ref('darsStudents',r.uid);const p=await tx.get(profile);if(!p.exists())throw Error('Student profile missing.');if(typeof r.photo!=='string'||!/^data:image\/jpeg;base64,/.test(r.photo)||r.photo.length>100000)throw Error('Invalid photo.');tx.update(profile,{photo:r.photo,photoUpdatedAt:serverTimestamp()})}tx.update(req,{status,reply,reviewedAt:serverTimestamp(),...(r.kind==='photo'?{photo:deleteField()}:{}),...(r.kind==='condonation'?{dob:deleteField()}:{})})})},
  status:(id,status)=>updateDoc(ref('darsAdmissions',id),{status}),
@@ -2081,7 +2189,7 @@ function startAdmin(){
 </script>
 <script>
 // Minimal reader for ordinary, unencrypted Excel .xlsx workbooks; no external CDN.
-async function readResultsWorkbook(file){
+async function readResultsWorkbook(file,sheetName){
  if(!file||!file.name.toLowerCase().endsWith('.xlsx')||file.size>5000000)throw Error('Select an .xlsx file under 5 MB.');
  const buf=await file.arrayBuffer(),dv=new DataView(buf),bytes=new Uint8Array(buf),decoder=new TextDecoder();
  let end=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(dv.getUint32(i,true)===0x06054b50){end=i;break}}
@@ -2091,23 +2199,124 @@ async function readResultsWorkbook(file){
  if(f.method===8){if(typeof DecompressionStream==='undefined')throw Error('Use a recent Chrome or Edge to import Excel.');const reader=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();let chunks=[],total=0;while(true){const {value,done}=await reader.read();if(done)break;total+=value.length;if(total>10000000){await reader.cancel();throw Error('Expanded workbook too large.')}chunks.push(value)}raw=new Uint8Array(total);let pos=0;for(const c of chunks){raw.set(c,pos);pos+=c.length}}
  else if(f.method!==0)throw Error('Unsupported Excel compression.');if(raw.length!==f.size)throw Error('Workbook part size mismatch.');const d=new DOMParser().parseFromString(decoder.decode(raw),'application/xml');if(d.querySelector('parsererror')||d.doctype)throw Error('Invalid Excel XML.');return d}
  const tags=(node,name)=>Array.from(node.getElementsByTagNameNS('*',name));
- const workbook=await xml('xl/workbook.xml'),sheet=tags(workbook,'sheet').find(s=>s.getAttribute('name')==='Results');if(!sheet)throw Error('Name the results sheet Results.');const relId=sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sheet.getAttribute('r:id');
+ const workbook=await xml('xl/workbook.xml'),sheet=tags(workbook,'sheet').find(s=>s.getAttribute('name')===sheetName);if(!sheet)throw Error('Use a worksheet named '+sheetName+'.');const relId=sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sheet.getAttribute('r:id');
  const rels=await xml('xl/_rels/workbook.xml.rels'),rel=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===relId);const target=rel?.getAttribute('Target');if(!target||rel.getAttribute('TargetMode')==='External')throw Error('Invalid Results sheet link.');const sheetPath=target.startsWith('/')?target.slice(1):'xl/'+target;if(!/^xl\/worksheets\/[A-Za-z0-9_.-]+\.xml$/.test(sheetPath))throw Error('Unexpected Results sheet path.');
  const shared=files.has('xl/sharedStrings.xml')?tags(await xml('xl/sharedStrings.xml'),'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
- const rows=tags(await xml(sheetPath),'row');if(rows.length>5000)throw Error('Use at most 5,000 rows per upload.');const values=rows.map((row,i)=>{const a=[];for(const c of tags(row,'c')){const col=c.getAttribute('r')?.match(/^([A-Z]+)\d+$/)?.[1];if(!col)continue;let index=0;for(const x of col)index=index*26+x.charCodeAt(0)-64;index--;if(index>4)continue;if(tags(c,'f').length)throw Error('Use values, not formulas, in Results row '+(i+1)+'.');const v=tags(c,'v')[0]?.textContent??'';a[index]=c.getAttribute('t')==='s'?shared[Number(v)]??'':c.getAttribute('t')==='inlineStr'?tags(c,'t').map(t=>t.textContent).join(''):v}return Array.from({length:5},(_,n)=>String(a[n]??'').trim())});
- const headers=['Register Number','Student Name','Subject','Marks','Maximum'];if(!values.length||headers.some((h,i)=>values[0][i].toLowerCase()!==h.toLowerCase()))throw Error('Use the exact five column headings from the supplied template.');return values.slice(1);
+ const rows=tags(await xml(sheetPath),'row');
+ if(rows.length>5000)throw Error('Use at most 5,000 rows.');
+ const values=[];
+ for(const row of rows){
+  const pos=Number(row.getAttribute('r'))||values.length+1;
+  if(pos>10000||pos<1||!Number.isInteger(pos))throw Error('Unexpected row number.');
+  const cells=[];
+  for(const c of tags(row,'c')){
+   const col=c.getAttribute('r')?.match(/^([A-Z]+)\d+$/)?.[1];if(!col)continue;
+   let index=0;for(const x of col)index=index*26+x.charCodeAt(0)-64;index--;
+   if(tags(c,'f').length||c.getAttribute('t')==='e')throw Error('Use plain values in '+c.getAttribute('r')+'.');
+   const v=tags(c,'v')[0]?.textContent??'';
+   const value=String(c.getAttribute('t')==='s'?shared[Number(v)]??'':c.getAttribute('t')==='inlineStr'?tags(c,'t').map(t=>t.textContent).join(''):v).trim();
+   if(!value)continue;
+   if(index>102)throw Error('Use at most 100 subjects.');
+   cells[index]=value;
+  }
+  values[pos-1]=cells;
+ }
+ return Array.from(values,r=>Array.from(r||[],v=>v||''));
 }
-function validateExamRows(rows,profiles){
- const map=new Map(),duplicates=new Set();for(const p of profiles){const reg=String(p.reg||'').toUpperCase();if(map.has(reg))duplicates.add(reg);else map.set(reg,p)}
- const groups=new Map();for(const [i,row] of rows.entries()){
- const [register,name,subject,a,b]=row,reg=register.toUpperCase();if(!subject&&!a&&!b)continue;
- if(!reg||!subject||!a||!b)throw Error('Incomplete subject or marks in Excel row '+(i+2)+'.');if(duplicates.has(reg))throw Error('Duplicate student account: '+reg+'. Resolve first.');const profile=map.get(reg);if(!profile)throw Error('No activated account for '+reg+' (row '+(i+2)+').');if(name&&name.toUpperCase().replace(/\s+/g,' ')!==String(profile.student||'').toUpperCase().replace(/\s+/g,' '))throw Error('Student name does not match '+reg+'.');
- const score=Number(a),max=Number(b);if(!/^\d+(?:\.\d+)?$/.test(a)||!/^\d+(?:\.\d+)?$/.test(b)||!Number.isFinite(score)||!Number.isFinite(max)||score<0||max<=0||score>max||max>10000||subject.length>150)throw Error('Invalid marks or subject at row '+(i+2)+'.');
- if(!groups.has(reg))groups.set(reg,{uid:profile.uid,reg,student:profile.student,rows:[]});const g=groups.get(reg);if(g.rows.some(r=>r.subject.toLowerCase()===subject.toLowerCase()))throw Error('Repeated subject '+subject+' for '+reg+'.');if(g.rows.length>=100)throw Error('Too many subjects for '+reg+'.');g.rows.push({subject,score,max})}
- if(!groups.size)throw Error('No completed results found.');if(groups.size>400)throw Error('Upload at most 400 students at a time.');return [...groups.values()];
+function sameAcademicData(a,b){
+ const normal=v=>v==null?null:Array.isArray(v)?v.map(normal):typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,normal(v[k])])):v;
+ return JSON.stringify(normal(a))===JSON.stringify(normal(b));
+}
+function academicChunks(backup){
+ const parts=[];let part=[],size=0,total=0;
+ for(const row of backup){
+  const length=new TextEncoder().encode(JSON.stringify(row)).length;
+  if(size+length>300000&&part.length){parts.push(part);part=[];size=0}
+  part.push(row);size+=length;total+=length;
+ }
+ if(total>3000000)throw Error('This update is too large. Publish fewer students at once.');
+ if(part.length)parts.push(part);return parts;
+}
+const numberValue=(v,label,max=10000)=>{
+ const raw=String(v??'').trim()||'0';
+ if(!/^\d+(?:\.\d+)?$/.test(raw)||Number(raw)>max)throw Error(label+' must be between 0 and '+max+'.');
+ return Number(raw);
+};
+function attendanceValue(working,present,key){
+ const [y,m]=key.split('-').map(Number),limit=new Date(y,m,0).getDate();
+ working=numberValue(working,'Working days',limit);present=numberValue(present,'Present days',limit);
+ if(!Number.isInteger(working)||!Number.isInteger(present))throw Error('Use whole days.');
+ if(present>working)throw Error('Present days exceed working days. Fill in the working days first.');
+ return {working,present};
+}
+function subjectValue(name,marks,maximum){
+ const subject=String(name||'').trim(),score=numberValue(marks,'Marks'),max=numberValue(maximum,'Maximum');
+ if(!subject||subject.length>150)throw Error('Enter a subject name (up to 150 characters).');
+ if(max&&score>max)throw Error(subject+' marks exceed the maximum.');
+ return {subject,score,max};
+}
+function checkSubjects(rows){
+ if(!rows.length||rows.length>100)throw Error('Use 1 to 100 subjects.');
+ if(new Set(rows.map(r=>r.subject.toLowerCase())).size!==rows.length)throw Error('A subject appears twice.');
+ return rows;
+}
+function availableProfiles(students,roster){
+ const rosterMap=new Map(currentRoster(roster).filter(r=>!r.renameFrom).map(r=>[r.reg,r]));
+ const active=new Map();
+ for(const p of students){
+  const r=rosterMap.get(p.reg);
+  if(!r||p.archived)continue;
+  if(active.has(p.reg))throw Error('Duplicate account for '+p.reg+'. Resolve it in Students & accounts.');
+  if(cleanName(r.student).toLowerCase()!==cleanName(p.student).toLowerCase())throw Error('Roster and profile names differ for '+p.reg+'.');
+  active.set(p.reg,{uid:p.uid,reg:p.reg,student:p.student});
+ }
+ return active;
+}
+function parseAcademic(rows,active,meta){
+ const att=meta.kind==='attendance';
+ const matches=(row,labels,start)=>labels.every((label,i)=>row?.[i+start]?.toLowerCase()===label.toLowerCase());
+ const old=!att&&matches(rows[0],['Register Number','Student Name','Subject','Marks','Maximum'],0);
+ const idx=rows.findIndex(row=>matches(row,att?['Register Number','Student Name','Working Days','Present']:['Register Number','Student Name'],1));
+ if(!old&&idx<0)throw Error('Use the column headings in the downloaded Excel template.');
+ const subjects=[];
+ if(!att&&!old){
+  const headers=rows[idx],max=rows[idx+1]||[];
+  if(max[1]||max[2]&&max[2].toLowerCase()!=='maximum')throw Error('Keep the Maximum row directly below the subject names.');
+  for(let i=3;i<Math.max(headers.length,max.length);i++){
+   if(!headers[i]&&!max[i])continue;
+   subjects.push({index:i,...subjectValue(headers[i],0,max[i])});
+  }
+  if(!subjects.length)subjects.push({index:3,...subjectValue('Subject 1',0,0)});
+  checkSubjects(subjects);
+ }
+ const records=new Map(),unused=new Set();
+ for(let n=old?1:idx+(att?1:2);n<rows.length;n++){
+  const row=rows[n];if(!row.some(Boolean))continue;
+  const [reg0,name]=row.slice(old?0:1),reg=(reg0||'').toUpperCase();
+  try{
+   if(old&&!row[2]&&!row[3]&&!row[4]){if(reg&&active.has(reg))unused.add(reg);continue}
+   if(!reg)throw Error('Enter a register number or clear the entire row.');
+   const p=active.get(reg);
+   if(!p)throw Error(reg+' has no active roster account. Activate it or remove the row.');
+   if(name&&cleanName(name).toLowerCase()!==cleanName(p.student).toLowerCase())throw Error('Name does not match '+reg+'.');
+   if(!old&&records.has(reg))throw Error('Repeated register number '+reg+'.');
+   let value;
+   if(att){
+    if(row.slice(5).some(Boolean))throw Error('Unexpected attendance column.');
+    value=attendanceValue(row[3],row[4],meta.key);
+   }else{
+    if(!old&&row.some((v,i)=>i>=3&&v&&!subjects.some(s=>s.index===i)))throw Error('Add a subject name above each mark.');
+    const list=old?[...(records.get(reg)?.value.rows||[]),subjectValue(row[2],row[3],row[4])]:subjects.map(s=>subjectValue(s.subject,row[s.index],s.max));
+    value={exam:meta.exam,date:meta.date,rows:checkSubjects(list)};
+   }
+   records.set(reg,{...p,value});
+  }catch(e){throw Error('Row '+(n+1)+' · '+e.message)}
+ }
+ if(old&&!records.size)for(const reg of unused)records.set(reg,{...active.get(reg),value:{exam:meta.exam,date:meta.date,rows:[subjectValue('Subject 1',0,0)]}});
+ return [...records.values()];
 }
 
-let rosterRows=[],profiles=[],requestRows=[],examDraft=null,examRevision=0,examPublishing=false;
+let rosterRows=[],profiles=[],requestRows=[];
 const validReg=x=>/^MUD[0-9]{3}$/.test(x);
 const currentRoster=list=>list.filter(r=>!r.archived&&!r.retired);
 const ownerStudent=()=>window.studentAccountOwner===true;
@@ -2233,44 +2442,269 @@ el('activateReady').onclick=async()=>{if(bulkBusy)return;const btn=el('activateR
  let done=0,fail=[];for(const r of ready){out.textContent='Activating '+(done+fail.length+1)+' of '+ready.length+'…';try{const result=await service().manageStudent({action:'activate',reg:r.reg,student:r.student,dob:r.dob,uid:'',reset:true});await service().editRoster({reg:r.reg,uid:result.uid,student:r.student,rosterDOB:r.dob,profileData:{dob:r.dob,address:r.address||'',note:''}});done++}catch(e){fail.push(r.reg+': '+e.message);if(e.code==='verification-cancelled'||/DARS_AUTH_SERVICE_ACCOUNT|verification|verify owner login|Only the owner|permission/i.test(e.message))break}}
  invalidateExam();await reloadRoster('Bulk activation finished');out.textContent=done+' created. '+fail.length+' failed. '+fail.join(' | ');if(done+fail.length<ready.length)out.textContent+=' '+(ready.length-done-fail.length)+' not attempted.';
  }catch(e){out.textContent=e.message}finally{bulkBusy=false;btn.disabled=false}};
-function buildExamTemplate(roster){
- const escapeXml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
- const rows=[['Register Number','Student Name','Subject','Marks','Maximum']];for(const r of roster)for(let i=0;i<8;i++)rows.push([r.reg,r.student,'','','']);
- const sheet='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="38" customWidth="1"/><col min="3" max="3" width="30" customWidth="1"/><col min="4" max="5" width="15" customWidth="1"/></cols><sheetData>'+rows.map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,j)=>'<c r="'+String.fromCharCode(65+j)+(i+1)+'" t="inlineStr"><is><t>'+escapeXml(v)+'</t></is></c>').join('')+'</row>').join('')+'</sheetData><autoFilter ref="A1:E'+rows.length+'"/></worksheet>';
- const files={'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>','_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>','xl/workbook.xml':'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Results" sheetId="1" r:id="rId1"/></sheets></workbook>','xl/_rels/workbook.xml.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>','xl/worksheets/sheet1.xml':sheet};
+function zipAcademic(files){
  const enc=new TextEncoder(),parts=[],center=[];let offset=0,cs=0;function crc32(bytes){let crc=-1;for(const b of bytes){crc^=b;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}return (crc^-1)>>>0}
  for(const [name,xml] of Object.entries(files)){const n=enc.encode(name),b=enc.encode(xml),crc=crc32(b),h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,crc,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);parts.push(h,n,b);const c=new Uint8Array(46),d=new DataView(c.buffer);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint32(16,crc,true);d.setUint32(20,b.length,true);d.setUint32(24,b.length,true);d.setUint16(28,n.length,true);d.setUint32(42,offset,true);center.push(c,n);cs+=c.length+n.length;offset+=h.length+n.length+b.length}
  const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,Object.keys(files).length,true);e.setUint16(10,Object.keys(files).length,true);e.setUint32(12,cs,true);e.setUint32(16,offset,true);return new Blob([...parts,...center,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
-el('downloadExamTemplate').onclick=async()=>{const b=el('downloadExamTemplate'),out=el('templateStatus');await rosterTask(b,out,async()=>{const rs=currentRoster(await service().listRoster()).sort((a,b)=>a.reg.localeCompare(b.reg));if(!rs.length)throw Error('Import or add students first.');const url=URL.createObjectURL(buildExamTemplate(rs)),a=document.createElement('a');a.href=url;a.download='Markazul-Current-Exam-Template.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);out.textContent='Downloaded template for '+rs.length+' current students. Keep it private.'})};
-function invalidateExam(){examRevision++;examDraft=null;el('publishExam').disabled=true;el('examPreview').replaceChildren();el('examStatus').textContent=''}
-el('examImport').oninput=invalidateExam;
-function validateCompleteRoster(groups,roster){
- roster=currentRoster(roster);if(roster.some(r=>r.renameFrom))throw Error('Finish pending register changes before publishing.');if(!roster.length)throw Error('Add or import current students before publishing.');
- const expected=new Map(roster.map(r=>[r.reg.toUpperCase(),r]));
- const normalize=s=>String(s||'').trim().replace(/\s+/g,' ').toUpperCase();
- for(const g of groups){const r=expected.get(g.reg);if(!r)throw Error('Student not in the roster: '+g.reg);if(normalize(r.student)!==normalize(g.student))throw Error('Roster and account name differ for '+g.reg+'. Correct the student record first.');}
- const actual=new Set(groups.map(g=>g.reg));return roster.filter(r=>!actual.has(r.reg.toUpperCase()));
+
+const sheetFiles={"attendance": {"xl/workbook.xml": "<?xml version='1.0' encoding='UTF-8'?>\n<x:workbook xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:sheets><x:sheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\"Attendance\" sheetId=\"1\" r:id=\"R6bcb63be1ad345ae\"/></x:sheets><x:definedNames><x:definedName name=\"_xlnm.Print_Area\" localSheetId=\"0\">'Attendance'!$A$1</x:definedName></x:definedNames><x:calcPr calcMode=\"autoNoTable\" iterate=\"1\" iterateCount=\"100\" iterateDelta=\"0.001\"/></x:workbook>", "xl/styles.xml": "<?xml version='1.0' encoding='UTF-8'?>\n<x:styleSheet xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:numFmts count=\"2\"><x:numFmt numFmtId=\"200\" formatCode=\"@\"/><x:numFmt numFmtId=\"201\" formatCode=\"0\"/></x:numFmts><x:fonts count=\"6\"><x:font><x:sz val=\"11\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:sz val=\"10\"/><x:color rgb=\"FF143D43\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:b/><x:sz val=\"14\"/><x:color rgb=\"FF006476\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:i/><x:sz val=\"10\"/><x:color rgb=\"FF143D43\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:b/><x:sz val=\"10\"/><x:color rgb=\"FFFFFFFF\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:sz val=\"10\"/><x:color rgb=\"FF164F9D\"/><x:name val=\"Helvetica Neue\"/></x:font></x:fonts><x:fills count=\"5\"><x:fill><x:patternFill patternType=\"none\"/></x:fill><x:fill><x:patternFill patternType=\"gray125\"/></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FF006476\"/></x:patternFill></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FFFFF7DE\"/></x:patternFill></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FFFFFCF2\"/></x:patternFill></x:fill></x:fills><x:borders count=\"5\"><x:border><x:left/><x:right/><x:top/><x:bottom/><x:diagonal/></x:border><x:border><x:left/><x:right/><x:top/><x:bottom style=\"thin\"><x:color rgb=\"FFD1A536\"/></x:bottom><x:diagonal/></x:border><x:border><x:left/><x:right style=\"thin\"><x:color rgb=\"FFFFFFFF\"/></x:right><x:top/><x:bottom/><x:diagonal/></x:border><x:border><x:left style=\"thin\"><x:color rgb=\"FFFFFFFF\"/></x:left><x:right style=\"thin\"><x:color rgb=\"FFFFFFFF\"/></x:right><x:top/><x:bottom/><x:diagonal/></x:border><x:border><x:left style=\"thin\"><x:color rgb=\"FFFFFFFF\"/></x:left><x:right/><x:top/><x:bottom/><x:diagonal/></x:border></x:borders><x:cellStyleXfs count=\"1\"><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf></x:cellStyleXfs><x:cellXfs count=\"22\"><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"2\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"4\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"4\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"4\" fillId=\"2\" borderId=\"2\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"4\" fillId=\"2\" borderId=\"3\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"4\" fillId=\"2\" borderId=\"4\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"5\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"5\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"200\" fontId=\"5\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"200\" fontId=\"5\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"5\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"right\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"5\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"right\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"201\" fontId=\"5\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"right\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"201\" fontId=\"5\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"right\" vertical=\"center\"/></x:xf></x:cellXfs><x:cellStyles count=\"1\"><x:cellStyle name=\"Normal\" xfId=\"0\"/></x:cellStyles></x:styleSheet>", "xl/theme/theme1.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?><a:theme name=\"ChatGPT\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:themeElements><a:clrScheme name=\"ChatGPT\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\" /></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\" /></a:lt1><a:dk2><a:srgbClr val=\"0E2841\" /></a:dk2><a:lt2><a:srgbClr val=\"E8E8E8\" /></a:lt2><a:accent1><a:srgbClr val=\"156082\" /></a:accent1><a:accent2><a:srgbClr val=\"E97132\" /></a:accent2><a:accent3><a:srgbClr val=\"196B24\" /></a:accent3><a:accent4><a:srgbClr val=\"0F9ED5\" /></a:accent4><a:accent5><a:srgbClr val=\"A02B93\" /></a:accent5><a:accent6><a:srgbClr val=\"4EA72E\" /></a:accent6><a:hlink><a:srgbClr val=\"467886\" /></a:hlink><a:folHlink><a:srgbClr val=\"96607D\" /></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Helvetica Neue\" /><a:ea typeface=\"Calibri Light\" /><a:cs typeface=\"Calibri Light\" /></a:majorFont><a:minorFont><a:latin typeface=\"Helvetica Neue\" /><a:ea typeface=\"Calibri\" /><a:cs typeface=\"Calibri\" /></a:minorFont></a:fontScheme><a:fmtScheme name=\"ChatGPT\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"67000\" /><a:lumMod val=\"110000\" /><a:satMod val=\"105000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:tint val=\"73000\" /><a:lumMod val=\"105000\" /><a:satMod val=\"103000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"81000\" /><a:lumMod val=\"105000\" /><a:satMod val=\"109000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"94000\" /><a:lumMod val=\"102000\" /><a:satMod val=\"103000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:shade val=\"100000\" /><a:lumMod val=\"100000\" /><a:satMod val=\"110000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"78000\" /><a:lumMod val=\"99000\" /><a:satMod val=\"120000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"12700\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln><a:ln w=\"19050\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln><a:ln w=\"25400\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst /></a:effectStyle><a:effectStyle><a:effectLst /></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"57150\" dist=\"19050\" dir=\"5400000\"><a:srgbClr val=\"000000\"><a:alpha val=\"63000\" /></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"><a:tint val=\"95000\" /><a:satMod val=\"170000\" /></a:schemeClr></a:solidFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"93000\" /><a:shade val=\"98000\" /><a:lumMod val=\"102000\" /><a:satMod val=\"150000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:tint val=\"98000\" /><a:shade val=\"90000\" /><a:lumMod val=\"103000\" /><a:satMod val=\"130000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"63000\" /><a:satMod val=\"120000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>", "xl/sharedStrings.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?><x:sst xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" />", "xl/worksheets/sheet1.xml": "<?xml version='1.0' encoding='UTF-8'?>\n<x:worksheet xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:sheetViews><x:sheetView showGridLines=\"0\" workbookViewId=\"0\"><x:pane ySplit=\"6\" topLeftCell=\"A7\" activePane=\"bottomLeft\" state=\"frozen\"/></x:sheetView></x:sheetViews><x:sheetFormatPr defaultRowHeight=\"15\"/><x:cols><x:col min=\"1\" max=\"1\" width=\"2.83203125\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"2\" max=\"2\" width=\"22\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"3\" max=\"3\" width=\"38\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"4\" max=\"4\" width=\"22\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"5\" max=\"5\" width=\"20\" hidden=\"0\" customWidth=\"1\"/></x:cols><x:sheetData><x:row r=\"1\"><x:c r=\"A1\" s=\"1\"/><x:c r=\"B1\" s=\"1\"/><x:c r=\"C1\" s=\"1\"/><x:c r=\"D1\" s=\"1\"/><x:c r=\"E1\" s=\"1\"/></x:row><x:row r=\"2\" ht=\"24\" customHeight=\"1\"><x:c r=\"A2\" s=\"1\"/><x:c r=\"B2\" s=\"4\" t=\"str\"><x:v>Markazul Ulama Dars monthly attendance</x:v></x:c><x:c r=\"C2\" s=\"3\"/><x:c r=\"D2\" s=\"3\"/><x:c r=\"E2\" s=\"3\"/></x:row><x:row r=\"3\"><x:c r=\"A3\" s=\"1\"/><x:c r=\"B3\" s=\"2\" t=\"str\"><x:v>Attendance</x:v></x:c><x:c r=\"C3\" s=\"2\"/><x:c r=\"D3\" s=\"2\"/><x:c r=\"E3\" s=\"2\"/></x:row><x:row r=\"4\"><x:c r=\"A4\" s=\"1\"/><x:c r=\"B4\" s=\"2\"/><x:c r=\"C4\" s=\"2\"/><x:c r=\"D4\" s=\"2\"/><x:c r=\"E4\" s=\"2\"/></x:row><x:row r=\"5\" ht=\"14\" customHeight=\"1\"><x:c r=\"A5\" s=\"1\"/><x:c r=\"B5\" s=\"5\" t=\"str\"><x:v>Select the month in Admin. Enter one register number per row. Blank day counts become zero.</x:v></x:c><x:c r=\"C5\" s=\"2\"/><x:c r=\"D5\" s=\"2\"/><x:c r=\"E5\" s=\"2\"/></x:row><x:row r=\"6\" ht=\"14\" customHeight=\"1\"><x:c r=\"A6\" s=\"1\"/><x:c r=\"B6\" s=\"9\" t=\"str\"><x:v>Register Number</x:v></x:c><x:c r=\"C6\" s=\"10\" t=\"str\"><x:v>Student Name</x:v></x:c><x:c r=\"D6\" s=\"10\" t=\"str\"><x:v>Working Days</x:v></x:c><x:c r=\"E6\" s=\"11\" t=\"str\"><x:v>Present</x:v></x:c></x:row><x:row r=\"7\" ht=\"14\" customHeight=\"1\"><x:c r=\"A7\" s=\"1\"/><x:c r=\"B7\" s=\"16\"/><x:c r=\"C7\" s=\"14\"/><x:c r=\"D7\" s=\"20\"/><x:c r=\"E7\" s=\"20\"/></x:row><x:row r=\"8\" ht=\"14\" customHeight=\"1\"><x:c r=\"A8\" s=\"1\"/><x:c r=\"B8\" s=\"17\"/><x:c r=\"C8\" s=\"15\"/><x:c r=\"D8\" s=\"21\"/><x:c r=\"E8\" s=\"21\"/></x:row><x:row r=\"9\" ht=\"14\" customHeight=\"1\"><x:c r=\"A9\" s=\"1\"/><x:c r=\"B9\" s=\"16\"/><x:c r=\"C9\" s=\"14\"/><x:c r=\"D9\" s=\"20\"/><x:c r=\"E9\" s=\"20\"/></x:row><x:row r=\"10\" ht=\"14\" customHeight=\"1\"><x:c r=\"A10\" s=\"1\"/><x:c r=\"B10\" s=\"17\"/><x:c r=\"C10\" s=\"15\"/><x:c r=\"D10\" s=\"21\"/><x:c r=\"E10\" s=\"21\"/></x:row><x:row r=\"11\" ht=\"14\" customHeight=\"1\"><x:c r=\"A11\" s=\"1\"/><x:c r=\"B11\" s=\"16\"/><x:c r=\"C11\" s=\"14\"/><x:c r=\"D11\" s=\"20\"/><x:c r=\"E11\" s=\"20\"/></x:row><x:row r=\"12\" ht=\"14\" customHeight=\"1\"><x:c r=\"A12\" s=\"1\"/><x:c r=\"B12\" s=\"17\"/><x:c r=\"C12\" s=\"15\"/><x:c r=\"D12\" s=\"21\"/><x:c r=\"E12\" s=\"21\"/></x:row><x:row r=\"13\" ht=\"14\" customHeight=\"1\"><x:c r=\"A13\" s=\"1\"/><x:c r=\"B13\" s=\"16\"/><x:c r=\"C13\" s=\"14\"/><x:c r=\"D13\" s=\"20\"/><x:c r=\"E13\" s=\"20\"/></x:row><x:row r=\"14\" ht=\"14\" customHeight=\"1\"><x:c r=\"A14\" s=\"1\"/><x:c r=\"B14\" s=\"17\"/><x:c r=\"C14\" s=\"15\"/><x:c r=\"D14\" s=\"21\"/><x:c r=\"E14\" s=\"21\"/></x:row><x:row r=\"15\" ht=\"14\" customHeight=\"1\"><x:c r=\"A15\" s=\"1\"/><x:c r=\"B15\" s=\"16\"/><x:c r=\"C15\" s=\"14\"/><x:c r=\"D15\" s=\"20\"/><x:c r=\"E15\" s=\"20\"/></x:row><x:row r=\"16\" ht=\"14\" customHeight=\"1\"><x:c r=\"A16\" s=\"1\"/><x:c r=\"B16\" s=\"17\"/><x:c r=\"C16\" s=\"15\"/><x:c r=\"D16\" s=\"21\"/><x:c r=\"E16\" s=\"21\"/></x:row><x:row r=\"17\" ht=\"14\" customHeight=\"1\"><x:c r=\"A17\" s=\"1\"/><x:c r=\"B17\" s=\"16\"/><x:c r=\"C17\" s=\"14\"/><x:c r=\"D17\" s=\"20\"/><x:c r=\"E17\" s=\"20\"/></x:row><x:row r=\"18\" ht=\"14\" customHeight=\"1\"><x:c r=\"A18\" s=\"1\"/><x:c r=\"B18\" s=\"17\"/><x:c r=\"C18\" s=\"15\"/><x:c r=\"D18\" s=\"21\"/><x:c r=\"E18\" s=\"21\"/></x:row><x:row r=\"19\" ht=\"14\" customHeight=\"1\"><x:c r=\"A19\" s=\"1\"/><x:c r=\"B19\" s=\"16\"/><x:c r=\"C19\" s=\"14\"/><x:c r=\"D19\" s=\"20\"/><x:c r=\"E19\" s=\"20\"/></x:row><x:row r=\"20\" ht=\"14\" customHeight=\"1\"><x:c r=\"A20\" s=\"1\"/><x:c r=\"B20\" s=\"17\"/><x:c r=\"C20\" s=\"15\"/><x:c r=\"D20\" s=\"21\"/><x:c r=\"E20\" s=\"21\"/></x:row><x:row r=\"21\" ht=\"14\" customHeight=\"1\"><x:c r=\"A21\" s=\"1\"/><x:c r=\"B21\" s=\"16\"/><x:c r=\"C21\" s=\"14\"/><x:c r=\"D21\" s=\"20\"/><x:c r=\"E21\" s=\"20\"/></x:row><x:row r=\"22\" ht=\"14\" customHeight=\"1\"><x:c r=\"A22\" s=\"1\"/><x:c r=\"B22\" s=\"17\"/><x:c r=\"C22\" s=\"15\"/><x:c r=\"D22\" s=\"21\"/><x:c r=\"E22\" s=\"21\"/></x:row><x:row r=\"23\" ht=\"14\" customHeight=\"1\"><x:c r=\"A23\" s=\"1\"/><x:c r=\"B23\" s=\"16\"/><x:c r=\"C23\" s=\"14\"/><x:c r=\"D23\" s=\"20\"/><x:c r=\"E23\" s=\"20\"/></x:row><x:row r=\"24\" ht=\"14\" customHeight=\"1\"><x:c r=\"A24\" s=\"1\"/><x:c r=\"B24\" s=\"17\"/><x:c r=\"C24\" s=\"15\"/><x:c r=\"D24\" s=\"21\"/><x:c r=\"E24\" s=\"21\"/></x:row><x:row r=\"25\" ht=\"14\" customHeight=\"1\"><x:c r=\"A25\" s=\"1\"/><x:c r=\"B25\" s=\"16\"/><x:c r=\"C25\" s=\"14\"/><x:c r=\"D25\" s=\"20\"/><x:c r=\"E25\" s=\"20\"/></x:row><x:row r=\"26\" ht=\"14\" customHeight=\"1\"><x:c r=\"A26\" s=\"1\"/><x:c r=\"B26\" s=\"17\"/><x:c r=\"C26\" s=\"15\"/><x:c r=\"D26\" s=\"21\"/><x:c r=\"E26\" s=\"21\"/></x:row><x:row r=\"27\" ht=\"14\" customHeight=\"1\"><x:c r=\"A27\" s=\"1\"/><x:c r=\"B27\" s=\"16\"/><x:c r=\"C27\" s=\"14\"/><x:c r=\"D27\" s=\"20\"/><x:c r=\"E27\" s=\"20\"/></x:row><x:row r=\"28\" ht=\"14\" customHeight=\"1\"><x:c r=\"A28\" s=\"1\"/><x:c r=\"B28\" s=\"17\"/><x:c r=\"C28\" s=\"15\"/><x:c r=\"D28\" s=\"21\"/><x:c r=\"E28\" s=\"21\"/></x:row><x:row r=\"29\" ht=\"14\" customHeight=\"1\"><x:c r=\"A29\" s=\"1\"/><x:c r=\"B29\" s=\"16\"/><x:c r=\"C29\" s=\"14\"/><x:c r=\"D29\" s=\"20\"/><x:c r=\"E29\" s=\"20\"/></x:row><x:row r=\"30\" ht=\"14\" customHeight=\"1\"><x:c r=\"A30\" s=\"1\"/><x:c r=\"B30\" s=\"17\"/><x:c r=\"C30\" s=\"15\"/><x:c r=\"D30\" s=\"21\"/><x:c r=\"E30\" s=\"21\"/></x:row><x:row r=\"31\" ht=\"14\" customHeight=\"1\"><x:c r=\"A31\" s=\"1\"/><x:c r=\"B31\" s=\"16\"/><x:c r=\"C31\" s=\"14\"/><x:c r=\"D31\" s=\"20\"/><x:c r=\"E31\" s=\"20\"/></x:row><x:row r=\"32\" ht=\"14\" customHeight=\"1\"><x:c r=\"A32\" s=\"1\"/><x:c r=\"B32\" s=\"17\"/><x:c r=\"C32\" s=\"15\"/><x:c r=\"D32\" s=\"21\"/><x:c r=\"E32\" s=\"21\"/></x:row><x:row r=\"33\" ht=\"14\" customHeight=\"1\"><x:c r=\"A33\" s=\"1\"/><x:c r=\"B33\" s=\"16\"/><x:c r=\"C33\" s=\"14\"/><x:c r=\"D33\" s=\"20\"/><x:c r=\"E33\" s=\"20\"/></x:row><x:row r=\"34\" ht=\"14\" customHeight=\"1\"><x:c r=\"A34\" s=\"1\"/><x:c r=\"B34\" s=\"17\"/><x:c r=\"C34\" s=\"15\"/><x:c r=\"D34\" s=\"21\"/><x:c r=\"E34\" s=\"21\"/></x:row><x:row r=\"35\" ht=\"14\" customHeight=\"1\"><x:c r=\"A35\" s=\"1\"/><x:c r=\"B35\" s=\"16\"/><x:c r=\"C35\" s=\"14\"/><x:c r=\"D35\" s=\"20\"/><x:c r=\"E35\" s=\"20\"/></x:row><x:row r=\"36\" ht=\"14\" customHeight=\"1\"><x:c r=\"A36\" s=\"1\"/><x:c r=\"B36\" s=\"17\"/><x:c r=\"C36\" s=\"15\"/><x:c r=\"D36\" s=\"21\"/><x:c r=\"E36\" s=\"21\"/></x:row><x:row r=\"37\" ht=\"14\" customHeight=\"1\"><x:c r=\"A37\" s=\"1\"/><x:c r=\"B37\" s=\"16\"/><x:c r=\"C37\" s=\"14\"/><x:c r=\"D37\" s=\"20\"/><x:c r=\"E37\" s=\"20\"/></x:row><x:row r=\"38\" ht=\"14\" customHeight=\"1\"><x:c r=\"A38\" s=\"1\"/><x:c r=\"B38\" s=\"17\"/><x:c r=\"C38\" s=\"15\"/><x:c r=\"D38\" s=\"21\"/><x:c r=\"E38\" s=\"21\"/></x:row><x:row r=\"39\" ht=\"14\" customHeight=\"1\"><x:c r=\"A39\" s=\"1\"/><x:c r=\"B39\" s=\"16\"/><x:c r=\"C39\" s=\"14\"/><x:c r=\"D39\" s=\"20\"/><x:c r=\"E39\" s=\"20\"/></x:row><x:row r=\"40\" ht=\"14\" customHeight=\"1\"><x:c r=\"A40\" s=\"1\"/><x:c r=\"B40\" s=\"17\"/><x:c r=\"C40\" s=\"15\"/><x:c r=\"D40\" s=\"21\"/><x:c r=\"E40\" s=\"21\"/></x:row><x:row r=\"41\" ht=\"14\" customHeight=\"1\"><x:c r=\"A41\" s=\"1\"/><x:c r=\"B41\" s=\"16\"/><x:c r=\"C41\" s=\"14\"/><x:c r=\"D41\" s=\"20\"/><x:c r=\"E41\" s=\"20\"/></x:row><x:row r=\"42\" ht=\"14\" customHeight=\"1\"><x:c r=\"A42\" s=\"1\"/><x:c r=\"B42\" s=\"17\"/><x:c r=\"C42\" s=\"15\"/><x:c r=\"D42\" s=\"21\"/><x:c r=\"E42\" s=\"21\"/></x:row><x:row r=\"43\" ht=\"14\" customHeight=\"1\"><x:c r=\"A43\" s=\"1\"/><x:c r=\"B43\" s=\"16\"/><x:c r=\"C43\" s=\"14\"/><x:c r=\"D43\" s=\"20\"/><x:c r=\"E43\" s=\"20\"/></x:row><x:row r=\"44\" ht=\"14\" customHeight=\"1\"><x:c r=\"A44\" s=\"1\"/><x:c r=\"B44\" s=\"17\"/><x:c r=\"C44\" s=\"15\"/><x:c r=\"D44\" s=\"21\"/><x:c r=\"E44\" s=\"21\"/></x:row><x:row r=\"45\" ht=\"14\" customHeight=\"1\"><x:c r=\"A45\" s=\"1\"/><x:c r=\"B45\" s=\"16\"/><x:c r=\"C45\" s=\"14\"/><x:c r=\"D45\" s=\"20\"/><x:c r=\"E45\" s=\"20\"/></x:row><x:row r=\"46\" ht=\"14\" customHeight=\"1\"><x:c r=\"A46\" s=\"1\"/><x:c r=\"B46\" s=\"17\"/><x:c r=\"C46\" s=\"15\"/><x:c r=\"D46\" s=\"21\"/><x:c r=\"E46\" s=\"21\"/></x:row><x:row r=\"47\" ht=\"14\" customHeight=\"1\"><x:c r=\"A47\" s=\"1\"/><x:c r=\"B47\" s=\"16\"/><x:c r=\"C47\" s=\"14\"/><x:c r=\"D47\" s=\"20\"/><x:c r=\"E47\" s=\"20\"/></x:row><x:row r=\"48\" ht=\"14\" customHeight=\"1\"><x:c r=\"A48\" s=\"1\"/><x:c r=\"B48\" s=\"17\"/><x:c r=\"C48\" s=\"15\"/><x:c r=\"D48\" s=\"21\"/><x:c r=\"E48\" s=\"21\"/></x:row><x:row r=\"49\" ht=\"14\" customHeight=\"1\"><x:c r=\"A49\" s=\"1\"/><x:c r=\"B49\" s=\"16\"/><x:c r=\"C49\" s=\"14\"/><x:c r=\"D49\" s=\"20\"/><x:c r=\"E49\" s=\"20\"/></x:row><x:row r=\"50\" ht=\"14\" customHeight=\"1\"><x:c r=\"A50\" s=\"1\"/><x:c r=\"B50\" s=\"17\"/><x:c r=\"C50\" s=\"15\"/><x:c r=\"D50\" s=\"21\"/><x:c r=\"E50\" s=\"21\"/></x:row><x:row r=\"51\" ht=\"14\" customHeight=\"1\"><x:c r=\"A51\" s=\"1\"/><x:c r=\"B51\" s=\"16\"/><x:c r=\"C51\" s=\"14\"/><x:c r=\"D51\" s=\"20\"/><x:c r=\"E51\" s=\"20\"/></x:row><x:row r=\"52\" ht=\"14\" customHeight=\"1\"><x:c r=\"A52\" s=\"1\"/><x:c r=\"B52\" s=\"17\"/><x:c r=\"C52\" s=\"15\"/><x:c r=\"D52\" s=\"21\"/><x:c r=\"E52\" s=\"21\"/></x:row><x:row r=\"53\" ht=\"14\" customHeight=\"1\"><x:c r=\"A53\" s=\"1\"/><x:c r=\"B53\" s=\"16\"/><x:c r=\"C53\" s=\"14\"/><x:c r=\"D53\" s=\"20\"/><x:c r=\"E53\" s=\"20\"/></x:row><x:row r=\"54\" ht=\"14\" customHeight=\"1\"><x:c r=\"A54\" s=\"1\"/><x:c r=\"B54\" s=\"17\"/><x:c r=\"C54\" s=\"15\"/><x:c r=\"D54\" s=\"21\"/><x:c r=\"E54\" s=\"21\"/></x:row><x:row r=\"55\" ht=\"14\" customHeight=\"1\"><x:c r=\"A55\" s=\"1\"/><x:c r=\"B55\" s=\"16\"/><x:c r=\"C55\" s=\"14\"/><x:c r=\"D55\" s=\"20\"/><x:c r=\"E55\" s=\"20\"/></x:row><x:row r=\"56\" ht=\"14\" customHeight=\"1\"><x:c r=\"A56\" s=\"1\"/><x:c r=\"B56\" s=\"17\"/><x:c r=\"C56\" s=\"15\"/><x:c r=\"D56\" s=\"21\"/><x:c r=\"E56\" s=\"21\"/></x:row><x:row r=\"57\" ht=\"14\" customHeight=\"1\"><x:c r=\"A57\" s=\"1\"/><x:c r=\"B57\" s=\"16\"/><x:c r=\"C57\" s=\"14\"/><x:c r=\"D57\" s=\"20\"/><x:c r=\"E57\" s=\"20\"/></x:row><x:row r=\"58\" ht=\"14\" customHeight=\"1\"><x:c r=\"A58\" s=\"1\"/><x:c r=\"B58\" s=\"17\"/><x:c r=\"C58\" s=\"15\"/><x:c r=\"D58\" s=\"21\"/><x:c r=\"E58\" s=\"21\"/></x:row><x:row r=\"59\" ht=\"14\" customHeight=\"1\"><x:c r=\"A59\" s=\"1\"/><x:c r=\"B59\" s=\"16\"/><x:c r=\"C59\" s=\"14\"/><x:c r=\"D59\" s=\"20\"/><x:c r=\"E59\" s=\"20\"/></x:row><x:row r=\"60\" ht=\"14\" customHeight=\"1\"><x:c r=\"A60\" s=\"1\"/><x:c r=\"B60\" s=\"17\"/><x:c r=\"C60\" s=\"15\"/><x:c r=\"D60\" s=\"21\"/><x:c r=\"E60\" s=\"21\"/></x:row><x:row r=\"61\" ht=\"14\" customHeight=\"1\"><x:c r=\"A61\" s=\"1\"/><x:c r=\"B61\" s=\"16\"/><x:c r=\"C61\" s=\"14\"/><x:c r=\"D61\" s=\"20\"/><x:c r=\"E61\" s=\"20\"/></x:row><x:row r=\"62\" ht=\"14\" customHeight=\"1\"><x:c r=\"A62\" s=\"1\"/><x:c r=\"B62\" s=\"17\"/><x:c r=\"C62\" s=\"15\"/><x:c r=\"D62\" s=\"21\"/><x:c r=\"E62\" s=\"21\"/></x:row><x:row r=\"63\" ht=\"14\" customHeight=\"1\"><x:c r=\"A63\" s=\"1\"/><x:c r=\"B63\" s=\"16\"/><x:c r=\"C63\" s=\"14\"/><x:c r=\"D63\" s=\"20\"/><x:c r=\"E63\" s=\"20\"/></x:row><x:row r=\"64\" ht=\"14\" customHeight=\"1\"><x:c r=\"A64\" s=\"1\"/><x:c r=\"B64\" s=\"17\"/><x:c r=\"C64\" s=\"15\"/><x:c r=\"D64\" s=\"21\"/><x:c r=\"E64\" s=\"21\"/></x:row><x:row r=\"65\" ht=\"14\" customHeight=\"1\"><x:c r=\"A65\" s=\"1\"/><x:c r=\"B65\" s=\"16\"/><x:c r=\"C65\" s=\"14\"/><x:c r=\"D65\" s=\"20\"/><x:c r=\"E65\" s=\"20\"/></x:row><x:row r=\"66\" ht=\"14\" customHeight=\"1\"><x:c r=\"A66\" s=\"1\"/><x:c r=\"B66\" s=\"17\"/><x:c r=\"C66\" s=\"15\"/><x:c r=\"D66\" s=\"21\"/><x:c r=\"E66\" s=\"21\"/></x:row><x:row r=\"67\" ht=\"14\" customHeight=\"1\"><x:c r=\"A67\" s=\"1\"/><x:c r=\"B67\" s=\"16\"/><x:c r=\"C67\" s=\"14\"/><x:c r=\"D67\" s=\"20\"/><x:c r=\"E67\" s=\"20\"/></x:row></x:sheetData><x:dataValidations count=\"1\"><x:dataValidation type=\"whole\" operator=\"between\" sqref=\"D7:E67\"><x:formula1>0</x:formula1><x:formula2>31</x:formula2></x:dataValidation></x:dataValidations><x:pageMargins left=\"0.25\" right=\"0.25\" top=\"0.25\" bottom=\"0.25\" header=\"0\" footer=\"0\"/><x:pageSetup orientation=\"landscape\"/></x:worksheet>", "_rels/.rels": "﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"/xl/workbook.xml\" Id=\"Rbbf5753e7353414f\" /></Relationships>", "xl/_rels/workbook.xml.rels": "﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"/xl/styles.xml\" Id=\"R11ce5a7dd5514644\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"/xl/theme/theme1.xml\" Id=\"Rb4285e319d4044d5\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings\" Target=\"/xl/sharedStrings.xml\" Id=\"R27c38a410fc64623\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"/xl/worksheets/sheet1.xml\" Id=\"R6bcb63be1ad345ae\" /></Relationships>", "[Content_Types].xml": "﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\" /><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\" /><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\" /><Override PartName=\"/xl/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\" /><Override PartName=\"/xl/sharedStrings.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml\" /><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\" /></Types>"}, "exams": {"xl/workbook.xml": "<?xml version='1.0' encoding='UTF-8'?>\n<x:workbook xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:sheets><x:sheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\"Results\" sheetId=\"1\" r:id=\"R2a2d4fea4a0848ae\"/></x:sheets><x:definedNames><x:definedName name=\"_xlnm.Print_Area\" localSheetId=\"0\">'Results'!$A$1</x:definedName></x:definedNames><x:calcPr calcMode=\"autoNoTable\" iterate=\"1\" iterateCount=\"100\" iterateDelta=\"0.001\"/></x:workbook>", "xl/styles.xml": "<?xml version='1.0' encoding='UTF-8'?>\n<x:styleSheet xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:numFmts count=\"2\"><x:numFmt numFmtId=\"200\" formatCode=\"@\"/><x:numFmt numFmtId=\"201\" formatCode=\"General\"/></x:numFmts><x:fonts count=\"7\"><x:font><x:sz val=\"11\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:sz val=\"10\"/><x:color rgb=\"FF143D43\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:b/><x:sz val=\"14\"/><x:color rgb=\"FF006476\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:i/><x:sz val=\"10\"/><x:color rgb=\"FF143D43\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:b/><x:sz val=\"10\"/><x:color rgb=\"FFFFFFFF\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:b/><x:sz val=\"10\"/><x:color rgb=\"FF143D43\"/><x:name val=\"Helvetica Neue\"/></x:font><x:font><x:sz val=\"10\"/><x:color rgb=\"FF164F9D\"/><x:name val=\"Helvetica Neue\"/></x:font></x:fonts><x:fills count=\"7\"><x:fill><x:patternFill patternType=\"none\"/></x:fill><x:fill><x:patternFill patternType=\"gray125\"/></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FF006476\"/></x:patternFill></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FFDBEEED\"/></x:patternFill></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FFFFFCF2\"/></x:patternFill></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FFFFF7DE\"/></x:patternFill></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FFFFE7A6\"/></x:patternFill></x:fill></x:fills><x:borders count=\"5\"><x:border><x:left/><x:right/><x:top/><x:bottom/><x:diagonal/></x:border><x:border><x:left/><x:right/><x:top/><x:bottom style=\"thin\"><x:color rgb=\"FFD1A536\"/></x:bottom><x:diagonal/></x:border><x:border><x:left/><x:right style=\"thin\"><x:color rgb=\"FFFFFFFF\"/></x:right><x:top/><x:bottom/><x:diagonal/></x:border><x:border><x:left style=\"thin\"><x:color rgb=\"FFFFFFFF\"/></x:left><x:right style=\"thin\"><x:color rgb=\"FFFFFFFF\"/></x:right><x:top/><x:bottom/><x:diagonal/></x:border><x:border><x:left style=\"thin\"><x:color rgb=\"FFFFFFFF\"/></x:left><x:right/><x:top/><x:bottom/><x:diagonal/></x:border></x:borders><x:cellStyleXfs count=\"1\"><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf></x:cellStyleXfs><x:cellXfs count=\"28\"><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"2\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"4\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"4\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"4\" fillId=\"2\" borderId=\"2\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"4\" fillId=\"2\" borderId=\"3\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"4\" fillId=\"2\" borderId=\"4\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"5\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"5\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"6\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"6\" fillId=\"5\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"200\" fontId=\"6\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"200\" fontId=\"6\" fillId=\"5\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"6\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"6\" fillId=\"6\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"6\" fillId=\"6\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"right\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"6\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"right\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"0\" fontId=\"6\" fillId=\"5\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"right\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"201\" fontId=\"6\" fillId=\"6\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"right\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"201\" fontId=\"6\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"right\" vertical=\"center\"/></x:xf><x:xf numFmtId=\"201\" fontId=\"6\" fillId=\"5\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"right\" vertical=\"center\"/></x:xf></x:cellXfs><x:cellStyles count=\"1\"><x:cellStyle name=\"Normal\" xfId=\"0\"/></x:cellStyles></x:styleSheet>", "xl/theme/theme1.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?><a:theme name=\"ChatGPT\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:themeElements><a:clrScheme name=\"ChatGPT\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\" /></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\" /></a:lt1><a:dk2><a:srgbClr val=\"0E2841\" /></a:dk2><a:lt2><a:srgbClr val=\"E8E8E8\" /></a:lt2><a:accent1><a:srgbClr val=\"156082\" /></a:accent1><a:accent2><a:srgbClr val=\"E97132\" /></a:accent2><a:accent3><a:srgbClr val=\"196B24\" /></a:accent3><a:accent4><a:srgbClr val=\"0F9ED5\" /></a:accent4><a:accent5><a:srgbClr val=\"A02B93\" /></a:accent5><a:accent6><a:srgbClr val=\"4EA72E\" /></a:accent6><a:hlink><a:srgbClr val=\"467886\" /></a:hlink><a:folHlink><a:srgbClr val=\"96607D\" /></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Helvetica Neue\" /><a:ea typeface=\"Calibri Light\" /><a:cs typeface=\"Calibri Light\" /></a:majorFont><a:minorFont><a:latin typeface=\"Helvetica Neue\" /><a:ea typeface=\"Calibri\" /><a:cs typeface=\"Calibri\" /></a:minorFont></a:fontScheme><a:fmtScheme name=\"ChatGPT\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"67000\" /><a:lumMod val=\"110000\" /><a:satMod val=\"105000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:tint val=\"73000\" /><a:lumMod val=\"105000\" /><a:satMod val=\"103000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"81000\" /><a:lumMod val=\"105000\" /><a:satMod val=\"109000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"94000\" /><a:lumMod val=\"102000\" /><a:satMod val=\"103000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:shade val=\"100000\" /><a:lumMod val=\"100000\" /><a:satMod val=\"110000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"78000\" /><a:lumMod val=\"99000\" /><a:satMod val=\"120000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"12700\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln><a:ln w=\"19050\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln><a:ln w=\"25400\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst /></a:effectStyle><a:effectStyle><a:effectLst /></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"57150\" dist=\"19050\" dir=\"5400000\"><a:srgbClr val=\"000000\"><a:alpha val=\"63000\" /></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"><a:tint val=\"95000\" /><a:satMod val=\"170000\" /></a:schemeClr></a:solidFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"93000\" /><a:shade val=\"98000\" /><a:lumMod val=\"102000\" /><a:satMod val=\"150000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:tint val=\"98000\" /><a:shade val=\"90000\" /><a:lumMod val=\"103000\" /><a:satMod val=\"130000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"63000\" /><a:satMod val=\"120000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>", "xl/sharedStrings.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?><x:sst xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" />", "xl/worksheets/sheet1.xml": "<?xml version='1.0' encoding='UTF-8'?>\n<x:worksheet xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:sheetViews><x:sheetView showGridLines=\"0\" workbookViewId=\"0\"><x:pane ySplit=\"7\" topLeftCell=\"A8\" activePane=\"bottomLeft\" state=\"frozen\"/></x:sheetView></x:sheetViews><x:sheetFormatPr defaultRowHeight=\"15\"/><x:cols><x:col min=\"1\" max=\"1\" width=\"2.83203125\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"2\" max=\"2\" width=\"22\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"3\" max=\"3\" width=\"34\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"4\" max=\"4\" width=\"17\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"5\" max=\"5\" width=\"17\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"6\" max=\"6\" width=\"17\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"7\" max=\"7\" width=\"17\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"8\" max=\"8\" width=\"17\" hidden=\"0\" customWidth=\"1\"/><x:col min=\"9\" max=\"9\" width=\"17\" hidden=\"0\" customWidth=\"1\"/></x:cols><x:sheetData><x:row r=\"1\"><x:c r=\"A1\" s=\"1\"/><x:c r=\"B1\" s=\"1\"/><x:c r=\"C1\" s=\"1\"/><x:c r=\"D1\" s=\"1\"/><x:c r=\"E1\" s=\"1\"/><x:c r=\"F1\" s=\"1\"/><x:c r=\"G1\" s=\"1\"/><x:c r=\"H1\" s=\"1\"/><x:c r=\"I1\" s=\"1\"/></x:row><x:row r=\"2\" ht=\"24\" customHeight=\"1\"><x:c r=\"A2\" s=\"1\"/><x:c r=\"B2\" s=\"4\" t=\"str\"><x:v>Markazul Ulama Dars exam marks</x:v></x:c><x:c r=\"C2\" s=\"3\"/><x:c r=\"D2\" s=\"3\"/><x:c r=\"E2\" s=\"3\"/><x:c r=\"F2\" s=\"3\"/><x:c r=\"G2\" s=\"3\"/><x:c r=\"H2\" s=\"3\"/><x:c r=\"I2\" s=\"3\"/></x:row><x:row r=\"3\"><x:c r=\"A3\" s=\"1\"/><x:c r=\"B3\" s=\"2\" t=\"str\"><x:v>Results</x:v></x:c><x:c r=\"C3\" s=\"2\"/><x:c r=\"D3\" s=\"2\"/><x:c r=\"E3\" s=\"2\"/><x:c r=\"F3\" s=\"2\"/><x:c r=\"G3\" s=\"2\"/><x:c r=\"H3\" s=\"2\"/><x:c r=\"I3\" s=\"2\"/></x:row><x:row r=\"4\"><x:c r=\"A4\" s=\"1\"/><x:c r=\"B4\" s=\"2\"/><x:c r=\"C4\" s=\"2\"/><x:c r=\"D4\" s=\"2\"/><x:c r=\"E4\" s=\"2\"/><x:c r=\"F4\" s=\"2\"/><x:c r=\"G4\" s=\"2\"/><x:c r=\"H4\" s=\"2\"/><x:c r=\"I4\" s=\"2\"/></x:row><x:row r=\"5\" ht=\"14\" customHeight=\"1\"><x:c r=\"A5\" s=\"1\"/><x:c r=\"B5\" s=\"5\" t=\"str\"><x:v>Rename Subject 1 and add subjects across row 6. Enter maximum marks in row 7. Blank marks become zero.</x:v></x:c><x:c r=\"C5\" s=\"2\"/><x:c r=\"D5\" s=\"2\"/><x:c r=\"E5\" s=\"2\"/><x:c r=\"F5\" s=\"2\"/><x:c r=\"G5\" s=\"2\"/><x:c r=\"H5\" s=\"2\"/><x:c r=\"I5\" s=\"2\"/></x:row><x:row r=\"6\" ht=\"14\" customHeight=\"1\"><x:c r=\"A6\" s=\"1\"/><x:c r=\"B6\" s=\"9\" t=\"str\"><x:v>Register Number</x:v></x:c><x:c r=\"C6\" s=\"10\" t=\"str\"><x:v>Student Name</x:v></x:c><x:c r=\"D6\" s=\"10\" t=\"str\"><x:v>Subject 1</x:v></x:c><x:c r=\"E6\" s=\"10\"/><x:c r=\"F6\" s=\"10\"/><x:c r=\"G6\" s=\"10\"/><x:c r=\"H6\" s=\"10\"/><x:c r=\"I6\" s=\"11\"/></x:row><x:row r=\"7\" ht=\"14\" customHeight=\"1\"><x:c r=\"A7\" s=\"1\"/><x:c r=\"B7\" s=\"12\"/><x:c r=\"C7\" s=\"13\" t=\"str\"><x:v>Maximum</x:v></x:c><x:c r=\"D7\" s=\"25\"/><x:c r=\"E7\" s=\"25\"/><x:c r=\"F7\" s=\"25\"/><x:c r=\"G7\" s=\"25\"/><x:c r=\"H7\" s=\"25\"/><x:c r=\"I7\" s=\"25\"/></x:row><x:row r=\"8\" ht=\"14\" customHeight=\"1\"><x:c r=\"A8\" s=\"1\"/><x:c r=\"B8\" s=\"18\"/><x:c r=\"C8\" s=\"16\"/><x:c r=\"D8\" s=\"26\"/><x:c r=\"E8\" s=\"26\"/><x:c r=\"F8\" s=\"26\"/><x:c r=\"G8\" s=\"26\"/><x:c r=\"H8\" s=\"26\"/><x:c r=\"I8\" s=\"26\"/></x:row><x:row r=\"9\" ht=\"14\" customHeight=\"1\"><x:c r=\"A9\" s=\"1\"/><x:c r=\"B9\" s=\"19\"/><x:c r=\"C9\" s=\"17\"/><x:c r=\"D9\" s=\"27\"/><x:c r=\"E9\" s=\"27\"/><x:c r=\"F9\" s=\"27\"/><x:c r=\"G9\" s=\"27\"/><x:c r=\"H9\" s=\"27\"/><x:c r=\"I9\" s=\"27\"/></x:row><x:row r=\"10\" ht=\"14\" customHeight=\"1\"><x:c r=\"A10\" s=\"1\"/><x:c r=\"B10\" s=\"18\"/><x:c r=\"C10\" s=\"16\"/><x:c r=\"D10\" s=\"26\"/><x:c r=\"E10\" s=\"26\"/><x:c r=\"F10\" s=\"26\"/><x:c r=\"G10\" s=\"26\"/><x:c r=\"H10\" s=\"26\"/><x:c r=\"I10\" s=\"26\"/></x:row><x:row r=\"11\" ht=\"14\" customHeight=\"1\"><x:c r=\"A11\" s=\"1\"/><x:c r=\"B11\" s=\"19\"/><x:c r=\"C11\" s=\"17\"/><x:c r=\"D11\" s=\"27\"/><x:c r=\"E11\" s=\"27\"/><x:c r=\"F11\" s=\"27\"/><x:c r=\"G11\" s=\"27\"/><x:c r=\"H11\" s=\"27\"/><x:c r=\"I11\" s=\"27\"/></x:row><x:row r=\"12\" ht=\"14\" customHeight=\"1\"><x:c r=\"A12\" s=\"1\"/><x:c r=\"B12\" s=\"18\"/><x:c r=\"C12\" s=\"16\"/><x:c r=\"D12\" s=\"26\"/><x:c r=\"E12\" s=\"26\"/><x:c r=\"F12\" s=\"26\"/><x:c r=\"G12\" s=\"26\"/><x:c r=\"H12\" s=\"26\"/><x:c r=\"I12\" s=\"26\"/></x:row><x:row r=\"13\" ht=\"14\" customHeight=\"1\"><x:c r=\"A13\" s=\"1\"/><x:c r=\"B13\" s=\"19\"/><x:c r=\"C13\" s=\"17\"/><x:c r=\"D13\" s=\"27\"/><x:c r=\"E13\" s=\"27\"/><x:c r=\"F13\" s=\"27\"/><x:c r=\"G13\" s=\"27\"/><x:c r=\"H13\" s=\"27\"/><x:c r=\"I13\" s=\"27\"/></x:row><x:row r=\"14\" ht=\"14\" customHeight=\"1\"><x:c r=\"A14\" s=\"1\"/><x:c r=\"B14\" s=\"18\"/><x:c r=\"C14\" s=\"16\"/><x:c r=\"D14\" s=\"26\"/><x:c r=\"E14\" s=\"26\"/><x:c r=\"F14\" s=\"26\"/><x:c r=\"G14\" s=\"26\"/><x:c r=\"H14\" s=\"26\"/><x:c r=\"I14\" s=\"26\"/></x:row><x:row r=\"15\" ht=\"14\" customHeight=\"1\"><x:c r=\"A15\" s=\"1\"/><x:c r=\"B15\" s=\"19\"/><x:c r=\"C15\" s=\"17\"/><x:c r=\"D15\" s=\"27\"/><x:c r=\"E15\" s=\"27\"/><x:c r=\"F15\" s=\"27\"/><x:c r=\"G15\" s=\"27\"/><x:c r=\"H15\" s=\"27\"/><x:c r=\"I15\" s=\"27\"/></x:row><x:row r=\"16\" ht=\"14\" customHeight=\"1\"><x:c r=\"A16\" s=\"1\"/><x:c r=\"B16\" s=\"18\"/><x:c r=\"C16\" s=\"16\"/><x:c r=\"D16\" s=\"26\"/><x:c r=\"E16\" s=\"26\"/><x:c r=\"F16\" s=\"26\"/><x:c r=\"G16\" s=\"26\"/><x:c r=\"H16\" s=\"26\"/><x:c r=\"I16\" s=\"26\"/></x:row><x:row r=\"17\" ht=\"14\" customHeight=\"1\"><x:c r=\"A17\" s=\"1\"/><x:c r=\"B17\" s=\"19\"/><x:c r=\"C17\" s=\"17\"/><x:c r=\"D17\" s=\"27\"/><x:c r=\"E17\" s=\"27\"/><x:c r=\"F17\" s=\"27\"/><x:c r=\"G17\" s=\"27\"/><x:c r=\"H17\" s=\"27\"/><x:c r=\"I17\" s=\"27\"/></x:row><x:row r=\"18\" ht=\"14\" customHeight=\"1\"><x:c r=\"A18\" s=\"1\"/><x:c r=\"B18\" s=\"18\"/><x:c r=\"C18\" s=\"16\"/><x:c r=\"D18\" s=\"26\"/><x:c r=\"E18\" s=\"26\"/><x:c r=\"F18\" s=\"26\"/><x:c r=\"G18\" s=\"26\"/><x:c r=\"H18\" s=\"26\"/><x:c r=\"I18\" s=\"26\"/></x:row><x:row r=\"19\" ht=\"14\" customHeight=\"1\"><x:c r=\"A19\" s=\"1\"/><x:c r=\"B19\" s=\"19\"/><x:c r=\"C19\" s=\"17\"/><x:c r=\"D19\" s=\"27\"/><x:c r=\"E19\" s=\"27\"/><x:c r=\"F19\" s=\"27\"/><x:c r=\"G19\" s=\"27\"/><x:c r=\"H19\" s=\"27\"/><x:c r=\"I19\" s=\"27\"/></x:row><x:row r=\"20\" ht=\"14\" customHeight=\"1\"><x:c r=\"A20\" s=\"1\"/><x:c r=\"B20\" s=\"18\"/><x:c r=\"C20\" s=\"16\"/><x:c r=\"D20\" s=\"26\"/><x:c r=\"E20\" s=\"26\"/><x:c r=\"F20\" s=\"26\"/><x:c r=\"G20\" s=\"26\"/><x:c r=\"H20\" s=\"26\"/><x:c r=\"I20\" s=\"26\"/></x:row><x:row r=\"21\" ht=\"14\" customHeight=\"1\"><x:c r=\"A21\" s=\"1\"/><x:c r=\"B21\" s=\"19\"/><x:c r=\"C21\" s=\"17\"/><x:c r=\"D21\" s=\"27\"/><x:c r=\"E21\" s=\"27\"/><x:c r=\"F21\" s=\"27\"/><x:c r=\"G21\" s=\"27\"/><x:c r=\"H21\" s=\"27\"/><x:c r=\"I21\" s=\"27\"/></x:row><x:row r=\"22\" ht=\"14\" customHeight=\"1\"><x:c r=\"A22\" s=\"1\"/><x:c r=\"B22\" s=\"18\"/><x:c r=\"C22\" s=\"16\"/><x:c r=\"D22\" s=\"26\"/><x:c r=\"E22\" s=\"26\"/><x:c r=\"F22\" s=\"26\"/><x:c r=\"G22\" s=\"26\"/><x:c r=\"H22\" s=\"26\"/><x:c r=\"I22\" s=\"26\"/></x:row><x:row r=\"23\" ht=\"14\" customHeight=\"1\"><x:c r=\"A23\" s=\"1\"/><x:c r=\"B23\" s=\"19\"/><x:c r=\"C23\" s=\"17\"/><x:c r=\"D23\" s=\"27\"/><x:c r=\"E23\" s=\"27\"/><x:c r=\"F23\" s=\"27\"/><x:c r=\"G23\" s=\"27\"/><x:c r=\"H23\" s=\"27\"/><x:c r=\"I23\" s=\"27\"/></x:row><x:row r=\"24\" ht=\"14\" customHeight=\"1\"><x:c r=\"A24\" s=\"1\"/><x:c r=\"B24\" s=\"18\"/><x:c r=\"C24\" s=\"16\"/><x:c r=\"D24\" s=\"26\"/><x:c r=\"E24\" s=\"26\"/><x:c r=\"F24\" s=\"26\"/><x:c r=\"G24\" s=\"26\"/><x:c r=\"H24\" s=\"26\"/><x:c r=\"I24\" s=\"26\"/></x:row><x:row r=\"25\" ht=\"14\" customHeight=\"1\"><x:c r=\"A25\" s=\"1\"/><x:c r=\"B25\" s=\"19\"/><x:c r=\"C25\" s=\"17\"/><x:c r=\"D25\" s=\"27\"/><x:c r=\"E25\" s=\"27\"/><x:c r=\"F25\" s=\"27\"/><x:c r=\"G25\" s=\"27\"/><x:c r=\"H25\" s=\"27\"/><x:c r=\"I25\" s=\"27\"/></x:row><x:row r=\"26\" ht=\"14\" customHeight=\"1\"><x:c r=\"A26\" s=\"1\"/><x:c r=\"B26\" s=\"18\"/><x:c r=\"C26\" s=\"16\"/><x:c r=\"D26\" s=\"26\"/><x:c r=\"E26\" s=\"26\"/><x:c r=\"F26\" s=\"26\"/><x:c r=\"G26\" s=\"26\"/><x:c r=\"H26\" s=\"26\"/><x:c r=\"I26\" s=\"26\"/></x:row><x:row r=\"27\" ht=\"14\" customHeight=\"1\"><x:c r=\"A27\" s=\"1\"/><x:c r=\"B27\" s=\"19\"/><x:c r=\"C27\" s=\"17\"/><x:c r=\"D27\" s=\"27\"/><x:c r=\"E27\" s=\"27\"/><x:c r=\"F27\" s=\"27\"/><x:c r=\"G27\" s=\"27\"/><x:c r=\"H27\" s=\"27\"/><x:c r=\"I27\" s=\"27\"/></x:row><x:row r=\"28\" ht=\"14\" customHeight=\"1\"><x:c r=\"A28\" s=\"1\"/><x:c r=\"B28\" s=\"18\"/><x:c r=\"C28\" s=\"16\"/><x:c r=\"D28\" s=\"26\"/><x:c r=\"E28\" s=\"26\"/><x:c r=\"F28\" s=\"26\"/><x:c r=\"G28\" s=\"26\"/><x:c r=\"H28\" s=\"26\"/><x:c r=\"I28\" s=\"26\"/></x:row><x:row r=\"29\" ht=\"14\" customHeight=\"1\"><x:c r=\"A29\" s=\"1\"/><x:c r=\"B29\" s=\"19\"/><x:c r=\"C29\" s=\"17\"/><x:c r=\"D29\" s=\"27\"/><x:c r=\"E29\" s=\"27\"/><x:c r=\"F29\" s=\"27\"/><x:c r=\"G29\" s=\"27\"/><x:c r=\"H29\" s=\"27\"/><x:c r=\"I29\" s=\"27\"/></x:row><x:row r=\"30\" ht=\"14\" customHeight=\"1\"><x:c r=\"A30\" s=\"1\"/><x:c r=\"B30\" s=\"18\"/><x:c r=\"C30\" s=\"16\"/><x:c r=\"D30\" s=\"26\"/><x:c r=\"E30\" s=\"26\"/><x:c r=\"F30\" s=\"26\"/><x:c r=\"G30\" s=\"26\"/><x:c r=\"H30\" s=\"26\"/><x:c r=\"I30\" s=\"26\"/></x:row><x:row r=\"31\" ht=\"14\" customHeight=\"1\"><x:c r=\"A31\" s=\"1\"/><x:c r=\"B31\" s=\"19\"/><x:c r=\"C31\" s=\"17\"/><x:c r=\"D31\" s=\"27\"/><x:c r=\"E31\" s=\"27\"/><x:c r=\"F31\" s=\"27\"/><x:c r=\"G31\" s=\"27\"/><x:c r=\"H31\" s=\"27\"/><x:c r=\"I31\" s=\"27\"/></x:row><x:row r=\"32\" ht=\"14\" customHeight=\"1\"><x:c r=\"A32\" s=\"1\"/><x:c r=\"B32\" s=\"18\"/><x:c r=\"C32\" s=\"16\"/><x:c r=\"D32\" s=\"26\"/><x:c r=\"E32\" s=\"26\"/><x:c r=\"F32\" s=\"26\"/><x:c r=\"G32\" s=\"26\"/><x:c r=\"H32\" s=\"26\"/><x:c r=\"I32\" s=\"26\"/></x:row><x:row r=\"33\" ht=\"14\" customHeight=\"1\"><x:c r=\"A33\" s=\"1\"/><x:c r=\"B33\" s=\"19\"/><x:c r=\"C33\" s=\"17\"/><x:c r=\"D33\" s=\"27\"/><x:c r=\"E33\" s=\"27\"/><x:c r=\"F33\" s=\"27\"/><x:c r=\"G33\" s=\"27\"/><x:c r=\"H33\" s=\"27\"/><x:c r=\"I33\" s=\"27\"/></x:row><x:row r=\"34\" ht=\"14\" customHeight=\"1\"><x:c r=\"A34\" s=\"1\"/><x:c r=\"B34\" s=\"18\"/><x:c r=\"C34\" s=\"16\"/><x:c r=\"D34\" s=\"26\"/><x:c r=\"E34\" s=\"26\"/><x:c r=\"F34\" s=\"26\"/><x:c r=\"G34\" s=\"26\"/><x:c r=\"H34\" s=\"26\"/><x:c r=\"I34\" s=\"26\"/></x:row><x:row r=\"35\" ht=\"14\" customHeight=\"1\"><x:c r=\"A35\" s=\"1\"/><x:c r=\"B35\" s=\"19\"/><x:c r=\"C35\" s=\"17\"/><x:c r=\"D35\" s=\"27\"/><x:c r=\"E35\" s=\"27\"/><x:c r=\"F35\" s=\"27\"/><x:c r=\"G35\" s=\"27\"/><x:c r=\"H35\" s=\"27\"/><x:c r=\"I35\" s=\"27\"/></x:row><x:row r=\"36\" ht=\"14\" customHeight=\"1\"><x:c r=\"A36\" s=\"1\"/><x:c r=\"B36\" s=\"18\"/><x:c r=\"C36\" s=\"16\"/><x:c r=\"D36\" s=\"26\"/><x:c r=\"E36\" s=\"26\"/><x:c r=\"F36\" s=\"26\"/><x:c r=\"G36\" s=\"26\"/><x:c r=\"H36\" s=\"26\"/><x:c r=\"I36\" s=\"26\"/></x:row><x:row r=\"37\" ht=\"14\" customHeight=\"1\"><x:c r=\"A37\" s=\"1\"/><x:c r=\"B37\" s=\"19\"/><x:c r=\"C37\" s=\"17\"/><x:c r=\"D37\" s=\"27\"/><x:c r=\"E37\" s=\"27\"/><x:c r=\"F37\" s=\"27\"/><x:c r=\"G37\" s=\"27\"/><x:c r=\"H37\" s=\"27\"/><x:c r=\"I37\" s=\"27\"/></x:row><x:row r=\"38\" ht=\"14\" customHeight=\"1\"><x:c r=\"A38\" s=\"1\"/><x:c r=\"B38\" s=\"18\"/><x:c r=\"C38\" s=\"16\"/><x:c r=\"D38\" s=\"26\"/><x:c r=\"E38\" s=\"26\"/><x:c r=\"F38\" s=\"26\"/><x:c r=\"G38\" s=\"26\"/><x:c r=\"H38\" s=\"26\"/><x:c r=\"I38\" s=\"26\"/></x:row><x:row r=\"39\" ht=\"14\" customHeight=\"1\"><x:c r=\"A39\" s=\"1\"/><x:c r=\"B39\" s=\"19\"/><x:c r=\"C39\" s=\"17\"/><x:c r=\"D39\" s=\"27\"/><x:c r=\"E39\" s=\"27\"/><x:c r=\"F39\" s=\"27\"/><x:c r=\"G39\" s=\"27\"/><x:c r=\"H39\" s=\"27\"/><x:c r=\"I39\" s=\"27\"/></x:row><x:row r=\"40\" ht=\"14\" customHeight=\"1\"><x:c r=\"A40\" s=\"1\"/><x:c r=\"B40\" s=\"18\"/><x:c r=\"C40\" s=\"16\"/><x:c r=\"D40\" s=\"26\"/><x:c r=\"E40\" s=\"26\"/><x:c r=\"F40\" s=\"26\"/><x:c r=\"G40\" s=\"26\"/><x:c r=\"H40\" s=\"26\"/><x:c r=\"I40\" s=\"26\"/></x:row><x:row r=\"41\" ht=\"14\" customHeight=\"1\"><x:c r=\"A41\" s=\"1\"/><x:c r=\"B41\" s=\"19\"/><x:c r=\"C41\" s=\"17\"/><x:c r=\"D41\" s=\"27\"/><x:c r=\"E41\" s=\"27\"/><x:c r=\"F41\" s=\"27\"/><x:c r=\"G41\" s=\"27\"/><x:c r=\"H41\" s=\"27\"/><x:c r=\"I41\" s=\"27\"/></x:row><x:row r=\"42\" ht=\"14\" customHeight=\"1\"><x:c r=\"A42\" s=\"1\"/><x:c r=\"B42\" s=\"18\"/><x:c r=\"C42\" s=\"16\"/><x:c r=\"D42\" s=\"26\"/><x:c r=\"E42\" s=\"26\"/><x:c r=\"F42\" s=\"26\"/><x:c r=\"G42\" s=\"26\"/><x:c r=\"H42\" s=\"26\"/><x:c r=\"I42\" s=\"26\"/></x:row><x:row r=\"43\" ht=\"14\" customHeight=\"1\"><x:c r=\"A43\" s=\"1\"/><x:c r=\"B43\" s=\"19\"/><x:c r=\"C43\" s=\"17\"/><x:c r=\"D43\" s=\"27\"/><x:c r=\"E43\" s=\"27\"/><x:c r=\"F43\" s=\"27\"/><x:c r=\"G43\" s=\"27\"/><x:c r=\"H43\" s=\"27\"/><x:c r=\"I43\" s=\"27\"/></x:row><x:row r=\"44\" ht=\"14\" customHeight=\"1\"><x:c r=\"A44\" s=\"1\"/><x:c r=\"B44\" s=\"18\"/><x:c r=\"C44\" s=\"16\"/><x:c r=\"D44\" s=\"26\"/><x:c r=\"E44\" s=\"26\"/><x:c r=\"F44\" s=\"26\"/><x:c r=\"G44\" s=\"26\"/><x:c r=\"H44\" s=\"26\"/><x:c r=\"I44\" s=\"26\"/></x:row><x:row r=\"45\" ht=\"14\" customHeight=\"1\"><x:c r=\"A45\" s=\"1\"/><x:c r=\"B45\" s=\"19\"/><x:c r=\"C45\" s=\"17\"/><x:c r=\"D45\" s=\"27\"/><x:c r=\"E45\" s=\"27\"/><x:c r=\"F45\" s=\"27\"/><x:c r=\"G45\" s=\"27\"/><x:c r=\"H45\" s=\"27\"/><x:c r=\"I45\" s=\"27\"/></x:row><x:row r=\"46\" ht=\"14\" customHeight=\"1\"><x:c r=\"A46\" s=\"1\"/><x:c r=\"B46\" s=\"18\"/><x:c r=\"C46\" s=\"16\"/><x:c r=\"D46\" s=\"26\"/><x:c r=\"E46\" s=\"26\"/><x:c r=\"F46\" s=\"26\"/><x:c r=\"G46\" s=\"26\"/><x:c r=\"H46\" s=\"26\"/><x:c r=\"I46\" s=\"26\"/></x:row><x:row r=\"47\" ht=\"14\" customHeight=\"1\"><x:c r=\"A47\" s=\"1\"/><x:c r=\"B47\" s=\"19\"/><x:c r=\"C47\" s=\"17\"/><x:c r=\"D47\" s=\"27\"/><x:c r=\"E47\" s=\"27\"/><x:c r=\"F47\" s=\"27\"/><x:c r=\"G47\" s=\"27\"/><x:c r=\"H47\" s=\"27\"/><x:c r=\"I47\" s=\"27\"/></x:row><x:row r=\"48\" ht=\"14\" customHeight=\"1\"><x:c r=\"A48\" s=\"1\"/><x:c r=\"B48\" s=\"18\"/><x:c r=\"C48\" s=\"16\"/><x:c r=\"D48\" s=\"26\"/><x:c r=\"E48\" s=\"26\"/><x:c r=\"F48\" s=\"26\"/><x:c r=\"G48\" s=\"26\"/><x:c r=\"H48\" s=\"26\"/><x:c r=\"I48\" s=\"26\"/></x:row><x:row r=\"49\" ht=\"14\" customHeight=\"1\"><x:c r=\"A49\" s=\"1\"/><x:c r=\"B49\" s=\"19\"/><x:c r=\"C49\" s=\"17\"/><x:c r=\"D49\" s=\"27\"/><x:c r=\"E49\" s=\"27\"/><x:c r=\"F49\" s=\"27\"/><x:c r=\"G49\" s=\"27\"/><x:c r=\"H49\" s=\"27\"/><x:c r=\"I49\" s=\"27\"/></x:row><x:row r=\"50\" ht=\"14\" customHeight=\"1\"><x:c r=\"A50\" s=\"1\"/><x:c r=\"B50\" s=\"18\"/><x:c r=\"C50\" s=\"16\"/><x:c r=\"D50\" s=\"26\"/><x:c r=\"E50\" s=\"26\"/><x:c r=\"F50\" s=\"26\"/><x:c r=\"G50\" s=\"26\"/><x:c r=\"H50\" s=\"26\"/><x:c r=\"I50\" s=\"26\"/></x:row><x:row r=\"51\" ht=\"14\" customHeight=\"1\"><x:c r=\"A51\" s=\"1\"/><x:c r=\"B51\" s=\"19\"/><x:c r=\"C51\" s=\"17\"/><x:c r=\"D51\" s=\"27\"/><x:c r=\"E51\" s=\"27\"/><x:c r=\"F51\" s=\"27\"/><x:c r=\"G51\" s=\"27\"/><x:c r=\"H51\" s=\"27\"/><x:c r=\"I51\" s=\"27\"/></x:row><x:row r=\"52\" ht=\"14\" customHeight=\"1\"><x:c r=\"A52\" s=\"1\"/><x:c r=\"B52\" s=\"18\"/><x:c r=\"C52\" s=\"16\"/><x:c r=\"D52\" s=\"26\"/><x:c r=\"E52\" s=\"26\"/><x:c r=\"F52\" s=\"26\"/><x:c r=\"G52\" s=\"26\"/><x:c r=\"H52\" s=\"26\"/><x:c r=\"I52\" s=\"26\"/></x:row><x:row r=\"53\" ht=\"14\" customHeight=\"1\"><x:c r=\"A53\" s=\"1\"/><x:c r=\"B53\" s=\"19\"/><x:c r=\"C53\" s=\"17\"/><x:c r=\"D53\" s=\"27\"/><x:c r=\"E53\" s=\"27\"/><x:c r=\"F53\" s=\"27\"/><x:c r=\"G53\" s=\"27\"/><x:c r=\"H53\" s=\"27\"/><x:c r=\"I53\" s=\"27\"/></x:row><x:row r=\"54\" ht=\"14\" customHeight=\"1\"><x:c r=\"A54\" s=\"1\"/><x:c r=\"B54\" s=\"18\"/><x:c r=\"C54\" s=\"16\"/><x:c r=\"D54\" s=\"26\"/><x:c r=\"E54\" s=\"26\"/><x:c r=\"F54\" s=\"26\"/><x:c r=\"G54\" s=\"26\"/><x:c r=\"H54\" s=\"26\"/><x:c r=\"I54\" s=\"26\"/></x:row><x:row r=\"55\" ht=\"14\" customHeight=\"1\"><x:c r=\"A55\" s=\"1\"/><x:c r=\"B55\" s=\"19\"/><x:c r=\"C55\" s=\"17\"/><x:c r=\"D55\" s=\"27\"/><x:c r=\"E55\" s=\"27\"/><x:c r=\"F55\" s=\"27\"/><x:c r=\"G55\" s=\"27\"/><x:c r=\"H55\" s=\"27\"/><x:c r=\"I55\" s=\"27\"/></x:row><x:row r=\"56\" ht=\"14\" customHeight=\"1\"><x:c r=\"A56\" s=\"1\"/><x:c r=\"B56\" s=\"18\"/><x:c r=\"C56\" s=\"16\"/><x:c r=\"D56\" s=\"26\"/><x:c r=\"E56\" s=\"26\"/><x:c r=\"F56\" s=\"26\"/><x:c r=\"G56\" s=\"26\"/><x:c r=\"H56\" s=\"26\"/><x:c r=\"I56\" s=\"26\"/></x:row><x:row r=\"57\" ht=\"14\" customHeight=\"1\"><x:c r=\"A57\" s=\"1\"/><x:c r=\"B57\" s=\"19\"/><x:c r=\"C57\" s=\"17\"/><x:c r=\"D57\" s=\"27\"/><x:c r=\"E57\" s=\"27\"/><x:c r=\"F57\" s=\"27\"/><x:c r=\"G57\" s=\"27\"/><x:c r=\"H57\" s=\"27\"/><x:c r=\"I57\" s=\"27\"/></x:row><x:row r=\"58\" ht=\"14\" customHeight=\"1\"><x:c r=\"A58\" s=\"1\"/><x:c r=\"B58\" s=\"18\"/><x:c r=\"C58\" s=\"16\"/><x:c r=\"D58\" s=\"26\"/><x:c r=\"E58\" s=\"26\"/><x:c r=\"F58\" s=\"26\"/><x:c r=\"G58\" s=\"26\"/><x:c r=\"H58\" s=\"26\"/><x:c r=\"I58\" s=\"26\"/></x:row><x:row r=\"59\" ht=\"14\" customHeight=\"1\"><x:c r=\"A59\" s=\"1\"/><x:c r=\"B59\" s=\"19\"/><x:c r=\"C59\" s=\"17\"/><x:c r=\"D59\" s=\"27\"/><x:c r=\"E59\" s=\"27\"/><x:c r=\"F59\" s=\"27\"/><x:c r=\"G59\" s=\"27\"/><x:c r=\"H59\" s=\"27\"/><x:c r=\"I59\" s=\"27\"/></x:row><x:row r=\"60\" ht=\"14\" customHeight=\"1\"><x:c r=\"A60\" s=\"1\"/><x:c r=\"B60\" s=\"18\"/><x:c r=\"C60\" s=\"16\"/><x:c r=\"D60\" s=\"26\"/><x:c r=\"E60\" s=\"26\"/><x:c r=\"F60\" s=\"26\"/><x:c r=\"G60\" s=\"26\"/><x:c r=\"H60\" s=\"26\"/><x:c r=\"I60\" s=\"26\"/></x:row><x:row r=\"61\" ht=\"14\" customHeight=\"1\"><x:c r=\"A61\" s=\"1\"/><x:c r=\"B61\" s=\"19\"/><x:c r=\"C61\" s=\"17\"/><x:c r=\"D61\" s=\"27\"/><x:c r=\"E61\" s=\"27\"/><x:c r=\"F61\" s=\"27\"/><x:c r=\"G61\" s=\"27\"/><x:c r=\"H61\" s=\"27\"/><x:c r=\"I61\" s=\"27\"/></x:row><x:row r=\"62\" ht=\"14\" customHeight=\"1\"><x:c r=\"A62\" s=\"1\"/><x:c r=\"B62\" s=\"18\"/><x:c r=\"C62\" s=\"16\"/><x:c r=\"D62\" s=\"26\"/><x:c r=\"E62\" s=\"26\"/><x:c r=\"F62\" s=\"26\"/><x:c r=\"G62\" s=\"26\"/><x:c r=\"H62\" s=\"26\"/><x:c r=\"I62\" s=\"26\"/></x:row><x:row r=\"63\" ht=\"14\" customHeight=\"1\"><x:c r=\"A63\" s=\"1\"/><x:c r=\"B63\" s=\"19\"/><x:c r=\"C63\" s=\"17\"/><x:c r=\"D63\" s=\"27\"/><x:c r=\"E63\" s=\"27\"/><x:c r=\"F63\" s=\"27\"/><x:c r=\"G63\" s=\"27\"/><x:c r=\"H63\" s=\"27\"/><x:c r=\"I63\" s=\"27\"/></x:row><x:row r=\"64\" ht=\"14\" customHeight=\"1\"><x:c r=\"A64\" s=\"1\"/><x:c r=\"B64\" s=\"18\"/><x:c r=\"C64\" s=\"16\"/><x:c r=\"D64\" s=\"26\"/><x:c r=\"E64\" s=\"26\"/><x:c r=\"F64\" s=\"26\"/><x:c r=\"G64\" s=\"26\"/><x:c r=\"H64\" s=\"26\"/><x:c r=\"I64\" s=\"26\"/></x:row><x:row r=\"65\" ht=\"14\" customHeight=\"1\"><x:c r=\"A65\" s=\"1\"/><x:c r=\"B65\" s=\"19\"/><x:c r=\"C65\" s=\"17\"/><x:c r=\"D65\" s=\"27\"/><x:c r=\"E65\" s=\"27\"/><x:c r=\"F65\" s=\"27\"/><x:c r=\"G65\" s=\"27\"/><x:c r=\"H65\" s=\"27\"/><x:c r=\"I65\" s=\"27\"/></x:row><x:row r=\"66\" ht=\"14\" customHeight=\"1\"><x:c r=\"A66\" s=\"1\"/><x:c r=\"B66\" s=\"18\"/><x:c r=\"C66\" s=\"16\"/><x:c r=\"D66\" s=\"26\"/><x:c r=\"E66\" s=\"26\"/><x:c r=\"F66\" s=\"26\"/><x:c r=\"G66\" s=\"26\"/><x:c r=\"H66\" s=\"26\"/><x:c r=\"I66\" s=\"26\"/></x:row><x:row r=\"67\" ht=\"14\" customHeight=\"1\"><x:c r=\"A67\" s=\"1\"/><x:c r=\"B67\" s=\"19\"/><x:c r=\"C67\" s=\"17\"/><x:c r=\"D67\" s=\"27\"/><x:c r=\"E67\" s=\"27\"/><x:c r=\"F67\" s=\"27\"/><x:c r=\"G67\" s=\"27\"/><x:c r=\"H67\" s=\"27\"/><x:c r=\"I67\" s=\"27\"/></x:row></x:sheetData><x:dataValidations count=\"1\"><x:dataValidation type=\"decimal\" operator=\"between\" sqref=\"D7:I67\"><x:formula1>0</x:formula1><x:formula2>10000</x:formula2></x:dataValidation></x:dataValidations><x:pageMargins left=\"0.25\" right=\"0.25\" top=\"0.25\" bottom=\"0.25\" header=\"0\" footer=\"0\"/><x:pageSetup orientation=\"landscape\"/></x:worksheet>", "_rels/.rels": "﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"/xl/workbook.xml\" Id=\"R0ca91a2515f3494e\" /></Relationships>", "xl/_rels/workbook.xml.rels": "﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"/xl/styles.xml\" Id=\"R9a35383412e7400f\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"/xl/theme/theme1.xml\" Id=\"R728600ef587d44a0\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings\" Target=\"/xl/sharedStrings.xml\" Id=\"Rac801df668e7419a\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"/xl/worksheets/sheet1.xml\" Id=\"R2a2d4fea4a0848ae\" /></Relationships>", "[Content_Types].xml": "﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\" /><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\" /><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\" /><Override PartName=\"/xl/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\" /><Override PartName=\"/xl/sharedStrings.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml\" /><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\" /></Types>"}};
+const panels=new Map();
+function invalidateExam(){for(const panel of panels.values())panel.invalidate()}
+function academicTemplate(kind,people,days){
+ const files={...sheetFiles[kind]},name='xl/worksheets/sheet1.xml';
+ const xml=new DOMParser().parseFromString(files[name],'application/xml'),ns=xml.documentElement.namespaceURI;
+ const start=kind==='attendance'?7:8,rows=xml.getElementsByTagNameNS(ns,'row');
+ const make=tag=>xml.createElementNS(ns,'x:'+tag);
+ for(const [i,p] of people.entries()){
+  const index=start+i;
+  if(index>rows.length){
+   const next=rows[rows.length-2].cloneNode(true);
+   next.setAttribute('r',index);
+   for(const cell of next.children){cell.setAttribute('r',cell.getAttribute('r').replace(/\d+$/,index));cell.removeAttribute('t');cell.replaceChildren()}
+   rows[0].parentNode.append(next);
+  }
+  const cells=rows[index-1].children;
+  for(const [col,value] of [[1,p.reg],[2,p.student]]){
+   cells[col].setAttribute('t','inlineStr');
+   const data=make('is'),t=make('t');t.textContent=value;data.append(t);cells[col].append(data);
+  }
+  if(kind==='attendance'&&days!==''){const v=make('v');v.textContent=days;cells[3].append(v)}
+ }
+ files[name]=new XMLSerializer().serializeToString(xml);
+ return zipAcademic(files);
 }
-function examTotals(rows){return rows.reduce((t,r)=>({score:t.score+r.score,max:t.max+r.max}),{score:0,max:0})}
-el('examImport').onsubmit=e=>{e.preventDefault();if(examPublishing)return;invalidateExam();const revision=examRevision;action(e.target,async()=>{
- const form=e.target,file=el('examFile').files[0],examId=form.elements.examId.value.trim(),exam=form.elements.examName.value.trim(),date=form.elements.date.value;
- if(!/^[A-Za-z0-9_-]{1,64}$/.test(examId)||!exam||exam.length>100)throw Error('Enter valid exam ID and name.');
- const [rows,ps,roster]=await Promise.all([readResultsWorkbook(file),service().listStudents(),service().listRoster()]);
- if(revision!==examRevision)throw Error('Inputs changed. Validate again.');
- const groups=validateExamRows(rows,ps.filter(p=>!p.archived)).sort((a,b)=>a.reg.localeCompare(b.reg)),missing=validateCompleteRoster(groups,roster);
- const box=el('examPreview');txt('h3',exam+' · '+groups.length+' / '+currentRoster(roster).length+' students',box);
- txt('p',groups.reduce((n,g)=>n+g.rows.length,0)+' subject marks · '+(missing.length?'Incomplete roster':'Complete roster'),box);
- if(missing.length)txt('p','Missing results: '+missing.map(r=>r.reg+' '+r.student).join(', '),box);
- for(const g of groups){const d=txt('details','',box);const t=examTotals(g.rows);txt('summary',g.reg+' · '+g.student+' · '+g.rows.length+' subjects · '+(+t.score.toFixed(2))+'/'+(+t.max.toFixed(2)),d);for(const r of g.rows)txt('p',r.subject+' — '+r.score+' / '+r.max,d);txt('strong','Percentage: '+(100*t.score/t.max).toFixed(2)+'%',d)}
- if(missing.length){msg(form,'Add missing student results, then validate again. Nothing has been published.');return}
- examDraft={examId,exam,date,groups};el('publishExam').disabled=false;msg(form,'Complete roster validated. Review the marks and publish when ready.');
-})};
-el('publishExam').onclick=async()=>{if(!examDraft||examPublishing)return;const draft=examDraft;if(!confirm('Publish '+draft.exam+' ('+draft.examId+') for all '+draft.groups.length+' students? Reusing this ID replaces only this exam.'))return;examPublishing=true;el('publishExam').disabled=true;const fields=[...el('examImport').querySelectorAll('input,button')];fields.forEach(x=>x.disabled=true);el('examStatus').textContent='Publishing…';try{
- const [ps,roster]=await Promise.all([service().listStudents(),service().listRoster()]);
- const missing=validateCompleteRoster(draft.groups,roster);if(missing.length||draft.groups.some(g=>ps.filter(p=>p.reg===g.reg).length!==1||!ps.some(p=>!p.archived&&p.reg===g.reg&&p.uid===g.uid&&p.student===g.student)))throw Error('Student roster or accounts changed. Validate the workbook again.');
- await service().publishExam(draft);examDraft=null;el('examStatus').textContent='Published '+draft.groups.length+' student results · '+draft.exam+'. Other examinations were not changed.';
- }catch(e){el('examStatus').textContent='Publish not confirmed: '+e.message;examDraft=null;}finally{examPublishing=false;fields.forEach(x=>x.disabled=false)}};
+function monthName(key){return new Date(key+'-01T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
+function academicSummary(v){
+ if('working' in v)return v.present+' present · '+(v.working-v.present)+' absent · '+v.working+' working days'+(v.working?' · '+(100*v.present/v.working).toFixed(1)+'%':'');
+ const score=v.rows.reduce((s,r)=>s+Number(r.score||0),0),max=v.rows.reduce((s,r)=>s+Number(r.max||0),0);
+ return +score.toFixed(2)+' / '+ +max.toFixed(2)+(v.rows.every(r=>Number(r.max)>0)&&max?' · '+(100*score/max).toFixed(1)+'%':' · Maximum missing');
+}
+function academicPanel(kind){
+ const att=kind==='attendance',sheet=att?'Attendance':'Results',root=el('tab-'+kind);
+ const pick=s=>root.querySelector(s),form=pick('form'),file=pick('[type=file]'),status=pick('.academic-status'),preview=pick('.draft'),library=pick('.published'),savedStatus=pick('.saved-status'),select=pick('.saved-select'),publish=pick('.confirm-publish'),refresh=pick('.refresh-list');
+ const controls=pick('fieldset'),saved=pick('.manage'),days=pick('.default-days');
+ let revision=0,busy=false,groups=null,draft=null;
+ if(att){
+  const now=new Date();
+  form.elements.month.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ }
+ const button=(box,label,fn,style='secondary')=>{
+  const b=txt('button',label,box);b.type='button';b.className=style;b.onclick=fn;return b;
+ };
+ const input=(box,label,value,type='text')=>{
+  const wrap=txt('label',label,box),field=txt('input','',wrap);field.type=type;field.value=value??'';
+  if(type==='number'){field.min=0;field.step=att?'1':'any';field.placeholder='0'}
+  return field;
+ };
+ function invalidate(){
+  revision++;draft=null;preview.replaceChildren();publish.hidden=true;status.textContent='';
+ }
+ function meta(){
+  const f=form.elements;
+  if(att){
+   if(!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(f.month.value))throw Error('Select a month.');
+   return {kind,key:f.month.value};
+  }
+  const key=f.examId.value.trim(),exam=f.examName.value.trim();
+  if(!/^[A-Za-z0-9_-]{1,64}$/.test(key)||/^__.*__$/.test(key)||!exam)throw Error('Enter the exam ID and name.');
+  return {key,kind,exam,date:f.date.value};
+ }
+ function report(out,e){out.textContent=e.code==='permission-denied'?'Access denied. Check admin access and publish the updated Firestore rules.':e.message||'Unable to load. Try again.'}
+ async function guard(out,fn){
+  if(busy)return;
+  busy=true;controls.disabled=saved.disabled=true;out.textContent='Working…';
+  try{await fn()}catch(e){report(out,e)}finally{busy=false;controls.disabled=saved.disabled=false}
+ }
+ async function roster(){
+  const [students,rs]=await Promise.all([service().listStudents(),service().listRoster()]);
+  const active=availableProfiles(students,rs);
+  if(!active.size)throw Error('Activate a student login in Students & accounts first.');
+  return new Map([...active].sort(([a],[b])=>a.localeCompare(b)));
+ }
+ function title(g){
+  if(att)return monthName(g.key);
+  if(g.key==='~profile')return 'Individual results (older profiles)';
+  return (g.items[0]?.value.exam||'Exam')+' · '+g.key;
+ }
+ async function load(key=select.value){
+  groups=null;library.replaceChildren();select.replaceChildren();savedStatus.textContent='Loading records…';
+  const data=await service().academicData(kind);
+  groups=data.sort((a,b)=>(b.head?.at?.seconds||0)-(a.head?.at?.seconds||0)||b.key.localeCompare(a.key));
+  for(const g of groups)select.add(new Option(title(g)+' ('+g.items.length+')',g.key));
+  if(groups.some(g=>g.key===key))select.value=key;
+  select.hidden=!groups.length;
+  savedStatus.textContent=groups.length?'':'No published records yet.';
+  showGroup();
+ }
+ function reload(){return guard(savedStatus,()=>load())}
+ panels.set(kind,{invalidate,open(){if(!groups)reload()}});
+ refresh.onclick=reload;select.onchange=()=>{savedStatus.textContent='';showGroup()};
+ form.oninput=invalidate;file.onchange=invalidate;
+ pick('.clear-file').onclick=()=>{file.value='';invalidate()};
+ pick('.template').onclick=()=>guard(status,async()=>{
+  const active=await roster(),field=days?.value??'';
+  if(att&&field!=='')attendanceValue(field,0,meta().key);
+  const url=URL.createObjectURL(academicTemplate(kind,[...active.values()],field));
+  const link=document.createElement('a');link.href=url;link.download='Markazul-'+sheet+(att?'-'+form.elements.month.value:'')+'.xlsx';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  status.textContent='Downloaded '+active.size+' active students. Keep the file private.';
+ });
+ function editor(box,item,key){
+  const v=item.value,card=txt('details','',box),summary=txt('summary','',card);
+  txt('span',item.reg+' · '+item.student,summary);
+  const total=txt('small',academicSummary(v),summary);
+  const body=txt('div','',card);body.className='edit-body';
+  let read;
+  if(att){
+   const pair=txt('div','',body);pair.className='pfields';
+   const working=input(pair,'Working days',v.working,'number'),present=input(pair,'Present',v.present,'number');
+   read=()=>({...v,...attendanceValue(working.value,present.value,key)});
+  }else{
+   const list=txt('div','',body);
+   const add=r=>{
+    const line=txt('div','',list);line.className='subject-line';
+    const name=input(line,'Subject',r.subject),score=input(line,'Marks',r.score,'number'),max=input(line,'Maximum',r.max,'number');
+    name.maxLength=150;
+    button(line,'Remove',()=>{line.remove();update()},'danger');
+    line.read=()=>subjectValue(name.value,score.value,max.value);
+   };
+   for(const row of v.rows)add(row);
+   button(body,'+ Add subject',()=>{add({});update()});
+   read=()=>({...v,rows:checkSubjects([...list.children].map(line=>line.read()))});
+  }
+  function update(){try{total.textContent=academicSummary(read())}catch(e){total.textContent=e.message}}
+  body.oninput=update;
+  return {card,body,read};
+ }
+ function showGroup(){
+  library.replaceChildren();
+  const g=groups?.find(g=>g.key===select.value);if(!g)return;
+  const {key,head,items}=g;
+  if(head){
+   const last=txt('div','',library);last.className='last-change';
+   const stamp=head.at?.seconds?new Date(head.at.seconds*1000).toLocaleString('en-IN'):'';
+   txt('strong','Last update · '+head.source,last);
+   txt('p',stamp+' · '+head.count+' student'+(head.count===1?'':'s'),last);
+   button(last,'Undo last update',()=>{
+    if(!confirm('Undo '+head.source+' for '+title(g)+'? This restores the previous records for '+head.count+' student(s) and removes this update.'))return;
+    guard(savedStatus,async()=>{await service().academicUndo(kind,key,head);await after(key,'Update undone.')});
+   });
+  }
+  if(!items.length){txt('p','No records remain for this entry.',library);return}
+  if(!att&&key!=='~profile'){
+   const edit=txt('details','',library);txt('summary','Edit exam name and date',edit);
+   const name=input(edit,'Exam name',items[0].value.exam),date=input(edit,'Exam date',items[0].value.date,'date');name.maxLength=100;
+   button(edit,'Save exam details',()=>{
+    if(!name.value.trim()){savedStatus.textContent='Enter the exam name.';return}
+    change(g,items.map(i=>({...i,existing:i.value,value:{...i.value,exam:name.value.trim(),date:date.value}})),'Edit exam details','Update exam details for all '+items.length+' students?');
+   },'');
+  }
+  const tools=txt('div','',library);tools.className='record-tools';
+  const search=input(tools,'Find a student','','search');search.placeholder='Register number or name';
+  if(key!=='~profile')button(tools,att?'Delete month':'Delete exam',()=>change(g,items.map(i=>({...i,existing:i.value,value:null})),'Delete '+title(g),'Delete '+title(g)+' for ALL '+items.length+' students, including any hidden by search?'),'danger');
+  const list=txt('div','',library);list.className='academic-list';
+  const entries=items.map(i=>{
+   const {card,body,read}=editor(list,i,key);
+   const name=key==='~profile'?input(body,'Exam name',i.value.exam):null;
+   const feedback=txt('output','',body);
+   button(body,'Save changes',()=>{
+    try{
+     const value=read();
+     if(name){value.exam=name.value.trim();if(!value.exam||value.exam.length>100)throw Error('Check the exam name.')}
+     change(g,[{...i,existing:i.value,value}],'Edit '+i.reg,'Save changes for '+i.reg+' · '+title(g)+'?',feedback);
+    }catch(e){feedback.textContent=e.message}
+   },'');
+   button(body,'Delete record',()=>change(g,[{...i,existing:i.value,value:null}],'Delete '+i.reg,'Delete '+i.reg+' from '+title(g)+'?',feedback),'danger');
+   return {card,text:(i.reg+' '+i.student).toLowerCase()};
+  });
+  search.oninput=()=>entries.forEach(r=>r.card.hidden=!r.text.includes(search.value.trim().toLowerCase()));
+ }
+ async function after(key,message){
+  invalidate();file.value='';
+  try{await load(key);savedStatus.textContent=message}
+  catch(e){savedStatus.textContent=message+' Refresh to load the latest records.'}
+  savedStatus.scrollIntoView({block:'center'});
+ }
+ function change(g,changes,source,question,out=savedStatus){
+  if(!confirm(question))return;
+  guard(out,async()=>{await service().academicWrite(kind,g.key,g.head,changes,source);await after(g.key,'Saved · '+source)});
+ }
+ function review(g,records,info,source){
+  if(!records.length)throw Error('No active students found.');
+  const selected=txt('div','',preview);selected.className='review-head';
+  const count=txt('strong','',selected);
+  const list=txt('div','',preview);list.className='academic-list';
+  const entries=records.map(i=>{
+   const before=g.items.find(x=>x.uid===i.uid)?.value||null;
+   const row=txt('div','',list);row.className='select-row';
+   const check=txt('input','',row);check.type='checkbox';check.checked=true;check.setAttribute('aria-label','Include '+i.reg);
+   const edit=editor(row,i,g.key);
+   if(before)txt('small','Replaces '+academicSummary(before),edit.card.querySelector('summary'));
+   check.onchange=countRows;
+   return {i,check,edit,before};
+  });
+  function countRows(){
+   const active=entries.filter(x=>x.check.checked);
+   count.textContent=active.length+' selected · '+active.filter(x=>x.before).length+' replacements';
+   publish.disabled=!active.length;
+  }
+  for(const label of ['Select all','Clear selection'])button(selected,label,()=>{entries.forEach(e=>e.check.checked=label==='Select all');countRows()});
+  countRows();publish.hidden=false;
+  draft={g,info,source,entries};
+  status.textContent='Review '+(att?monthName(g.key):info.exam+' · '+g.key)+'. Open a student to edit. Blank numbers count as zero. Unchecked students stay unchanged.';
+ }
+ async function stage(manual){
+  invalidate();const rev=revision,info=meta(),source=manual?'Manual entry':file.files[0]?.name;
+  await guard(status,async()=>{
+   if(!groups)await load();
+   const active=await roster();
+   const g=groups.find(g=>g.key===info.key)||{key:info.key,head:null,items:[]};
+   let records;
+   if(manual){
+    records=[...active.values()].map(p=>({...p,value:g.items.find(i=>i.uid===p.uid)?.value||
+     (att?attendanceValue(days.value,0,info.key):{exam:info.exam,date:info.date,rows:[subjectValue('Subject 1',0,0)]})}));
+   }else{
+    const rows=await readResultsWorkbook(file.files[0],sheet);
+    records=parseAcademic(rows,active,info);
+    if(!records.length){
+     if(!confirm('No student IDs found. Preview zero values for all active students? You can deselect students before publishing.')){status.textContent='Nothing published.';return}
+     const idx=rows.findIndex(r=>r[1]?.toLowerCase()==='register number');
+     if(idx<0)throw Error('Use the new template to preview an empty list.');
+     while(rows.length<idx+(att?1:2))rows.push([]);
+     for(const p of active.values())rows.push(['',p.reg,p.student]);
+     records=parseAcademic(rows,active,info);
+    }
+   }
+   if(rev!==revision)throw Error('Inputs changed. Preview again.');
+   review(g,records,info,source);
+  });
+ }
+ form.onsubmit=e=>{e.preventDefault();try{stage(false).catch(e=>report(status,e))}catch(e){report(status,e)}};
+ pick('.manual').onclick=()=>stage(true).catch(e=>report(status,e));
+ publish.onclick=()=>{
+  if(!draft||busy)return;
+  const {g,info,source,entries}=draft,changes=[];
+  for(const entry of entries.filter(e=>e.check.checked)){
+   try{
+    let value=entry.edit.read();
+    if(!att)value={...value,exam:info.exam,date:info.date};
+    changes.push({...entry.i,existing:entry.before,value});
+   }catch(e){entry.edit.card.open=true;entry.edit.card.scrollIntoView({block:'center'});status.textContent=entry.i.reg+' · '+e.message;return}
+  }
+  if(!changes.length)return;
+  const replace=changes.filter(c=>c.existing).length;
+  if(!confirm('Publish '+(att?monthName(g.key):info.exam+' ('+g.key+')')+' for '+changes.length+' students? '+replace+' existing records will be replaced. Blank numbers become zero.'))return;
+  guard(status,async()=>{
+   const active=await roster();
+   for(const c of changes)if(active.get(c.reg)?.uid!==c.uid)throw Error('Roster changed. Preview again.');
+   await service().academicWrite(kind,g.key,g.head,changes,source);
+   await after(g.key,'Published '+changes.length+' records.');
+  });
+ };
+}
+academicPanel('exams');academicPanel('attendance');
+
 async function reloadRequests(){const out=el('requestMsg');out.textContent='Loading…';try{[requestRows,profiles]=await Promise.all([service().listRequests(),service().listStudents()]);drawRequests();out.textContent=requestRows.filter(r=>r.status==='Pending').length+' pending requests.'}catch(e){out.textContent=e.message||'Unable to load requests.'}}
 el('refreshRequests').onclick=reloadRequests;el('studentRequestFilter').onchange=drawRequests;
 function drawRequests(){const box=el('adminRequests');box.replaceChildren();const filter=el('studentRequestFilter').value;const rows=requestRows.filter(r=>filter==='all'||r.kind===filter).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));if(!rows.length)txt('p','No requests in this view.',box);for(const r of rows){const profile=profiles.find(p=>p.uid===r.uid),card=txt('details','',box);txt('summary',(profile?.reg||r.uid)+' · '+(profile?.student||'Student')+' · '+r.kind+' · '+r.status,card);if(r.message)txt('p',r.message,card);if(r.kind==='condonation')txt('p','DOB verification: matched student record at submission.',card);if(r.reply)txt('p','Reply: '+r.reply,card);if(r.kind==='photo'&&/^data:image\/jpeg;base64,/.test(r.photo||'')){const img=txt('img','',card);img.src=r.photo;img.alt='Requested student photo';img.style.cssText='width:110px;height:110px;object-fit:cover;border-radius:50%;margin:12px 0'}if(r.status!=='Pending')continue;const label=txt('label','Office reply (optional)',card),reply=txt('textarea','',label);reply.maxLength=500;for(const status of ['Approved','Rejected']){const btn=txt('button',status==='Approved'?'Approve':'Reject',card);btn.onclick=async()=>{if(!confirm(status+' this request?'))return;btn.disabled=true;try{await service().reviewRequest(r.id,status,reply.value.trim());await reloadRequests()}catch(e){el('requestMsg').textContent=e.message||'Could not update request.';btn.disabled=false}}}}}
