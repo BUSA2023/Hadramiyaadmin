@@ -157,6 +157,21 @@
 @media(max-width:600px){.pfields{grid-template-columns:1fr;gap:4px}.pbox input{font-size:16px!important}}
 @media(prefers-reduced-motion:reduce){.admin-panel,.page-view,.pbox,.pbox *{animation:none!important}}
 </style><style>
+.highlight-destination {
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid rgb(var(--c-border));
+  color:rgb(var(--c-deep));
+}
+.hcard .highlight-destination label:not(.hfile) {margin:0 0 5px;font-weight:600}
+.highlight-destination select {
+  width:100%;min-width:0;max-width:100%;min-height:44px;
+  padding:9px 11px;border-radius:8px;
+  border:1px solid rgb(var(--c-border));background:rgb(var(--c-ivory));
+  font:inherit;color:inherit;cursor:pointer;text-overflow:ellipsis;
+}
+.highlight-destination p {font-size:12px;line-height:1.5;margin-top:5px;color:rgb(var(--c-muted));overflow-wrap:anywhere}
+@media(max-width:600px){.highlight-destination select{font-size:16px}}
 .hcard{padding:16px;border:1px solid rgb(var(--c-border));border-radius:14px;background:rgb(var(--c-parchment)/.4);font-size:13px}
 .hrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .hrow strong{margin-right:auto}.hrow button,.hrow select,.hfile{padding:8px 11px;border:1px solid rgb(var(--c-border));border-radius:7px;background:rgb(var(--c-ivory));cursor:pointer;font-size:12px}
@@ -562,7 +577,7 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderline pb-2">
                         <div>
                             <h3 class="font-serif text-2xl font-semibold text-deep">New Updates &amp; Highlights</h3>
-                            <p class="text-xs text-muted">Choose a layout per slide. Save &amp; Publish updates the homepage. Removing all slides hides this section.</p>
+                            <p class="text-xs text-muted">Choose where each highlight opens under <strong>Open on tap</strong>. To link to a specific event, add it in Events first. Select Save &amp; Publish to update the homepage.</p>
                         </div>
                         <button type="button" onclick="addAdminUpdate()" class="px-3.5 py-1.5 rounded bg-deep text-ivory text-[11px] uppercase tracking-[0.14em] hover:bg-gold cursor-pointer">+ Add Highlight</button>
                     </div>
@@ -716,6 +731,26 @@ window.authWaitTimer=setTimeout(connectionDelayed,12000);
                         <div>
                             <label class="block text-[10px] uppercase tracking-[0.16em] text-muted mb-1">YouTube Channel URL</label>
                             <input id="ed-ytUrl" type="url" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm" />
+                        </div>
+                        <div class="sm:col-span-2 pt-3 border-t border-borderline">
+                            <h4 class="font-semibold text-deep">Footer links</h4>
+                            <p class="text-sm text-muted mt-1">Add the full web address for each account you use. The footer fills available spaces with WhatsApp, email and phone. Leave Privacy Policy blank to show the built-in notice.</p>
+                        </div>
+                        <div>
+                            <label for="ed-fbUrl" class="block text-xs text-muted mb-1">Facebook page URL (optional)</label>
+                            <input id="ed-fbUrl" type="url" placeholder="https://" autocomplete="off" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm">
+                        </div>
+                        <div>
+                            <label for="ed-xUrl" class="block text-xs text-muted mb-1">X (Twitter) profile URL (optional)</label>
+                            <input id="ed-xUrl" type="url" placeholder="https://" autocomplete="off" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm">
+                        </div>
+                        <div>
+                            <label for="ed-tgUrl" class="block text-xs text-muted mb-1">Telegram channel URL (optional)</label>
+                            <input id="ed-tgUrl" type="url" placeholder="https://" autocomplete="off" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm">
+                        </div>
+                        <div>
+                            <label for="ed-privacyUrl" class="block text-xs text-muted mb-1">Privacy Policy URL (optional)</label>
+                            <input id="ed-privacyUrl" type="url" placeholder="https://" autocomplete="off" class="w-full px-3 py-2 rounded border border-borderline bg-parchment/30 text-sm">
                         </div>
                     </div>
                 </div>
@@ -1183,6 +1218,7 @@ const siteTabs=new Set(['general','updates','about','usthad','programs','events'
 function switchAdminTab(tabId) {
  const panel=document.getElementById('tab-'+tabId),tab=document.querySelector('.campus-nav[data-tab="'+tabId+'"]');if(!panel||!tab||tab.hidden)return;
  document.querySelectorAll('.admin-panel').forEach(p=>p.classList.add('hidden'));
+ if(tabId==='updates')renderAdminUpdatesList();
  if(tabId==='exams'||tabId==='attendance')panels.get(tabId)?.open();
  if(tabId==='studentmanage')reloadRoster();if(tabId==='requests')reloadRequests();if(tabId==='overview')loadOverview();
  panel.classList.remove('hidden','panel-enter');void panel.offsetWidth;panel.classList.add('panel-enter');
@@ -1241,6 +1277,9 @@ document.addEventListener('DOMContentLoaded',()=>{el('campusMenuToggle').onclick
             document.getElementById('ed-igUrl').value = (adminDraft.contact && adminDraft.contact.igUrl) || '';
             document.getElementById('ed-ytLabel').value = (adminDraft.contact && adminDraft.contact.ytLabel) || '';
             document.getElementById('ed-ytUrl').value = (adminDraft.contact && adminDraft.contact.ytUrl) || '';
+            for (const key of ['fbUrl','xUrl','tgUrl','privacyUrl']) {
+                document.getElementById('ed-' + key).value = adminDraft.contact?.[key] || '';
+            }
 
             const sp = adminDraft.studentPortal || getDefaultSiteData().studentPortal;
             document.getElementById('ed-spTitle').value = sp.title || 'Student Portal';
@@ -1288,6 +1327,87 @@ document.addEventListener('DOMContentLoaded',()=>{el('campusMenuToggle').onclick
         }
 
         // --- Updates Slider ---
+        const highlightPages = new Map([
+            ['events', 'Events'], ['apply', 'Admissions'], ['programs', 'Programs'],
+            ['gallery', 'Gallery'], ['student', 'Student Portal'], ['about', 'About'],
+            ['usthad', 'Usthad'], ['contact', 'Contact'], ['home', 'Home']
+        ]);
+        function eventLinkKey(route) {
+            return typeof route === 'string' && /^events\/[a-zA-Z0-9_-]{1,80}$/.test(route)
+                ? route.slice(7) : '';
+        }
+        // Give an event a persistent key only when it is linked for the first time.
+        // Dates, titles and positions in the event list may all change.
+        function eventKeyForLink(ev) {
+            if (typeof ev.linkId !== 'string' || !eventLinkKey('events/' + ev.linkId)) {
+                ev.linkId = globalThis.crypto?.randomUUID?.() ||
+                    'ev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+            }
+            return ev.linkId;
+        }
+
+        function appendHighlightDestination(card, update, index) {
+            const area = txt('div', '', card);
+            area.className = 'highlight-destination';
+            const label = txt('label', 'Open on tap', area);
+            const choice = txt('select', '', area);
+            choice.id = 'highlight-page-' + index;
+            label.htmlFor = choice.id;
+            const hint = txt('p', '', area);
+            hint.id = choice.id + '-hint';
+            choice.setAttribute('aria-describedby', hint.id);
+            choice.add(new Option('No page link', ''));
+            const pages = txt('optgroup', '', choice);
+            pages.label = 'Site pages';
+            for (const [key, title] of highlightPages) pages.append(new Option(title, key));
+
+            // Keep unsaved event choices local until an editor selects one.
+            const choices = new Map();
+            if (adminDraft.events.length) {
+                const events = txt('optgroup', '', choice);
+                events.label = 'Individual events';
+                adminDraft.events.forEach((ev, position) => {
+                    const detail = [ev.title || 'Untitled event', ev.date, ev.time].filter(Boolean).join(' · ');
+                    const value = typeof ev.linkId === 'string' && eventLinkKey('events/' + ev.linkId)
+                        ? 'events/' + ev.linkId : 'new-event-' + position;
+                    choices.set(value, ev);
+                    events.append(new Option(detail, value));
+                });
+            }
+            const selected = update.linkTo;
+            choice.value = highlightPages.has(selected) || choices.has(selected) ? selected :
+                (eventLinkKey(selected) ? 'events' : '');
+            function describe() {
+                if (choices.has(choice.value)) {
+                    hint.textContent = 'Opens Events and highlights ' + choice.selectedOptions[0].text + '.';
+                } else if (choice.value) {
+                    hint.textContent = 'Tap anywhere on this highlight to open ' + highlightPages.get(choice.value) + '.';
+                } else {
+                    hint.textContent = update.imageUrl ? 'Tap the image to enlarge it.' : 'This highlight only displays information.';
+                }
+            }
+            choice.onchange = () => {
+                const event = choices.get(choice.value);
+                if (event) update.linkTo = 'events/' + eventKeyForLink(event);
+                else if (highlightPages.has(choice.value)) update.linkTo = choice.value;
+                else delete update.linkTo;
+                describe();
+            };
+            describe();
+        }
+
+        function deleteSiteEvent(position) {
+            const ev = adminDraft.events[position];
+            if (!ev) return;
+            if (ev.linkId) {
+                const linked = adminDraft.updates.filter(item => item.linkTo === 'events/' + ev.linkId);
+                if (linked.length && !confirm('Delete this event? Highlights linked to it will open the Events page instead.')) return;
+                for (const item of linked) item.linkTo = 'events';
+            }
+            adminDraft.events.splice(position, 1);
+            renderAdminEventsList();
+        }
+
         function renderAdminUpdatesList(){
  const list=adminDraft.updates;
  const wrap=document.getElementById('admin-updates-list');
@@ -1321,6 +1441,7 @@ document.addEventListener('DOMContentLoaded',()=>{el('campusMenuToggle').onclick
  function field(key,label){const node=txt('input','',txt('label',label,card));node.type='text';node.value=u[key]||'';node.oninput=()=>{u[key]=node.value;refresh()}}
  if(!full){field('tag','Category');field('date','Date or label')}
  field('title',full?'Image description for screen readers and enlarged view':'Headline');
+ appendHighlightDestination(card,u,i);
  });
 }
 function addAdminUpdate(){
@@ -1433,7 +1554,7 @@ function addAdminUpdate(){
                     <input type="text" value="${escapeHtml(ev.title)}" oninput="adminDraft.events[${i}].title = this.value" placeholder="Event Title" class="w-full px-3 py-2 rounded border border-borderline bg-ivory text-xs" />
                     <input type="text" value="${escapeHtml(ev.note)}" oninput="adminDraft.events[${i}].note = this.value" placeholder="Short details / Speaker" class="w-full px-3 py-2 rounded border border-borderline bg-ivory text-xs" />
                     <div class="flex justify-end">
-                        <button type="button" onclick="adminDraft.events.splice(${i}, 1); renderAdminEventsList();" class="text-[10px] uppercase tracking-[0.14em] text-red-700 hover:underline cursor-pointer">Delete Event</button>
+                        <button type="button" onclick="deleteSiteEvent(${i})" class="text-[10px] uppercase tracking-[0.14em] text-red-700 hover:underline cursor-pointer">Delete Event</button>
                     </div>
                 </div>
             `).join('');
@@ -1649,6 +1770,18 @@ function addAdminUpdate(){
         }
 
         function saveAdminChanges() {
+            const footerLinks = {};
+            for (const key of ['fbUrl','xUrl','tgUrl','privacyUrl']) {
+                const input = document.getElementById('ed-' + key);
+                const value = input.value.trim();
+                if (value && (!input.validity.valid || !/^https?:\/\//i.test(value))) {
+                    switchAdminTab('contact');
+                    input.focus();
+                    showToast('Enter a full web address starting with https:// or leave the field blank.');
+                    return;
+                }
+                footerLinks[key] = value;
+            }
  const bad=adminDraft.updates.findIndex(u=>u.layout==='banner'?!u.imageUrl:!String(u.title||'').trim());
  if(bad!==-1){switchAdminTab('updates');const card=document.getElementById('admin-updates-list').children[bad];setTimeout(()=>card.scrollIntoView({block:'center'}),80);showToast('Highlight '+(bad+1)+': add the missing banner or headline.');return}
 
@@ -1689,6 +1822,7 @@ function addAdminUpdate(){
 
                 adminDraft.contactHeading = document.getElementById('ed-contactHeading').value.trim();
                 adminDraft.contact = {
+                    ...footerLinks,
                     address: document.getElementById('ed-contactAddress').value.trim(),
                     phone: document.getElementById('ed-contactPhone').value.trim(),
                     email: document.getElementById('ed-contactEmail').value.trim(),
